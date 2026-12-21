@@ -216,10 +216,10 @@ dialog::backdrop{background:rgba(22,24,26,.5)}
 dialog{touch-action:none;overflow:hidden}
 dialog .q{outline:none;max-height:90vh;max-height:90dvh;overflow:hidden}
 dialog.scroll .q{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
-.grab{position:sticky;top:0;z-index:1;background:#fff;display:block;width:100%;height:28px;margin:-28px 0 0;touch-action:none}
+.grab{position:sticky;top:0;z-index:1;background:#fff;display:block;height:28px;margin:0 -20px;touch-action:none}
 .grab:before{content:'';display:block;width:38px;height:5px;border-radius:3px;background:#d9d4d0;margin:0 auto;position:relative;top:11px}
 dialog.out::backdrop{opacity:0;transition:opacity .2s}
-dialog .q{padding:28px 20px max(20px,env(safe-area-inset-bottom))}
+dialog .q{padding:0 20px max(20px,env(safe-area-inset-bottom))}
 dialog h2{font-size:22px;line-height:1.35;margin-bottom:6px}
 dialog p{margin-bottom:18px;color:var(--sub)}
 dialog input{margin-bottom:12px}
