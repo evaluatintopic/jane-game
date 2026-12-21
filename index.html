@@ -32,6 +32,7 @@
 *{box-sizing:border-box}
 html{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;background:var(--main);-webkit-text-size-adjust:100%}
 html.alarmed,html.alarmed body{background:var(--point)}
+html.dim,html.dim body{background:#8a751c}
 body{background:var(--main);margin:0;font-family:var(--font);font-size:16px;line-height:1.5;letter-spacing:-.01em;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
 main{background:var(--paper);width:min(100%,480px);min-height:100vh;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column}
 #app{flex:1;display:flex;flex-direction:column}
@@ -39,7 +40,8 @@ h1,h2,h3,p{margin:0}
 h1,h2,h3{font-weight:700;letter-spacing:-.02em}
 button,label,summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 button,input{font:inherit;letter-spacing:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+:focus,:focus-visible{outline:none}
+@media (hover:hover) and (pointer:fine){:focus-visible{outline:2px solid var(--ink);outline-offset:2px}}
 
 .set{color:var(--on-main);background:var(--main);padding:20px 20px 24px}
 .sheet{background:var(--paper);padding:24px 20px}
@@ -98,14 +100,16 @@ a.btn{text-decoration:none;margin-bottom:8px}
 
 label.f,legend{display:block;font-weight:600;font-size:15px;padding:0;margin-bottom:8px}
 .f + input{margin-bottom:24px}
-input[type=text]{width:100%;border:1.5px solid transparent;border-radius:var(--r);background:var(--soft);padding:14px 16px;font-size:17px;font-weight:500;outline:0}
+input[type=text]{width:100%;border:0;border-radius:var(--r);background:var(--soft);padding:15.5px 17.5px;-webkit-appearance:none;appearance:none;transition:background-color .15s;font-size:17px;font-weight:500;outline:0}
 input[type=text]::placeholder{color:#737a80;font-weight:400}
-input[type=text]:focus{border-color:var(--ink);background:#fff}
-input.code{font-weight:700;font-size:20px;letter-spacing:.08em;text-transform:uppercase}
+input[type=text]:focus,input[type=text]:focus-visible{outline:none;background:#ebe8e5}
+input.code{letter-spacing:.06em;text-transform:uppercase}
+input.code:placeholder-shown{letter-spacing:inherit}
+input.code::placeholder{letter-spacing:-.01em}
 fieldset{border:0;padding:0;margin:0 0 24px;min-width:0}
 .seg{display:flex;gap:4px;padding:4px;background:var(--soft);border-radius:var(--r)}
 .seg input{position:absolute;opacity:0;width:100%;height:100%;inset:0;margin:0;cursor:pointer}
-.seg label:focus-within{outline:2px solid var(--ink);outline-offset:1px}
+@media (hover:hover) and (pointer:fine){.seg label:has(:focus-visible){outline:2px solid var(--ink);outline-offset:1px}}
 .seg label{position:relative;flex:1;text-align:center;padding:10px 2px;border-radius:10px;font-weight:600;font-size:15px;color:var(--sub);cursor:pointer}
 .seg label:has(:checked){color:var(--ink)}
 
@@ -336,7 +340,7 @@ function installSheet(){
     ['폰에서 이 주소를 열어요','크롬 메뉴나 공유 버튼에서 <b>홈 화면에 추가</b>를 눌러요'];
   const first=!API&&!inApp&&cfg&&cfg.room&&cfg.url;
   ask.innerHTML='<div class="q"><h2>홈 화면에 추가하기</h2>'+(first?'<p>지금은 초대 링크로 들어와 있어요. 첫 주소로 옮긴 다음 이 버튼을 다시 눌러주세요.</p><a class="btn" target="_top" href="'+esc(cfg.url)+'">첫 주소로 옮기기</a>':'<ol class="steps">'+steps.map(t=>'<li>'+t+'</li>').join('')+'</ol>'+(ios&&!inApp?'<p>아이폰은 게임 시작 전에 추가해 주세요. 게임 중이라면 복구 코드가 필요해요.</p>':''))+'<button type="button" class="btn'+(first?' line':'')+'">'+(first?'나중에 하기':'알겠어요')+'</button></div>';
-  ask.onclick=e=>{if(e.target===ask||e.target.closest('button'))ask.close();}; ask.onclose=null; ask.showModal();
+  ask.onclick=e=>{if(e.target===ask||e.target.closest('button'))ask.close();}; ask.onclose=()=>sheetColor(false); ask.showModal(); sheetColor(true);
 }
 function rules(){return '<details id="d-rule"><summary>규칙 보기</summary><ul>'+
   '<li>미션을 몰래 끝내고 <b>성공 선언</b>을 해요. 먼저 성공한 순서대로 3점, 2점, 그다음은 1점이에요.</li>'+
@@ -410,14 +414,14 @@ function ended(s){
 }
 
 /* 아이폰 상태 표시줄 색을 화면 맨 위 색에 맞춤 */
-function topColor(red){document.documentElement.classList.toggle('alarmed',red);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=red?'#c8443a':'#ffd21e';}
+function topColor(red){document.documentElement.classList.toggle('alarmed',red);if(red)document.documentElement.classList.remove('dim');const m=document.querySelector('meta[name=theme-color]');if(m)m.content=red?'#c8443a':'#ffd21e';}
+function sheetColor(on){const h=document.documentElement;if(h.classList.contains('alarmed'))return;h.classList.toggle('dim',on);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=on?'#8a751c':'#ffd21e';}
 function alarm(){
   const me=state&&state.players.find(p=>p.id===state.me), box=$('alarm');
   if(!state||state.phase!=='playing'||!me.pending){box.innerHTML='';buzzed='';topColor(false);return;}
   if(buzzed===me.pending)return;
   buzzed=me.pending; topColor(true); if(ask.open)ask.close(); try{navigator.vibrate&&navigator.vibrate([200,80,200]);}catch(e){}
-  box.innerHTML='<div class="alarm" role="alertdialog" aria-label="지목당했어요"><div class="in shout"><h1>자네 지금<br>뭐하는 건가?</h1><p class="ask">'+esc(who(me.pending))+'님의 추리</p><p class="guess">'+esc(me.guess)+'</p></div><div class="in">'+btn('맞아요, 들켰다','caught')+btn('땡! 틀렸어요','denied','btn line')+'<p class="note">비슷해도 정답! 거짓말은 공개할 때 들통나요.</p></div></div>';
-  box.querySelector('button').focus({preventScroll:true});
+  box.innerHTML='<div class="alarm" role="alertdialog" aria-label="지목당했어요" tabindex="-1"><div class="in shout"><h1>자네 지금<br>뭐하는 건가?</h1><p class="ask">'+esc(who(me.pending))+'님의 추리</p><p class="guess">'+esc(me.guess)+'</p></div><div class="in">'+btn('맞아요, 들켰다','caught')+btn('땡! 틀렸어요','denied','btn line')+'<p class="note">비슷해도 정답! 거짓말은 공개할 때 들통나요.</p></div></div>'; box.firstElementChild.focus({preventScroll:true});
 }
 
 function render(){
@@ -458,7 +462,7 @@ function confirmBox(title,body,yes,cls,no,field){
   return new Promise(done=>{
     ask.innerHTML='<div class="q"><h2>'+title+'</h2><p>'+body+'</p>'+(field||'')+'<button type="button" class="btn '+(cls||'')+'" value="y">'+yes+'</button><button type="button" class="btn line" value="n">'+(no||'취소')+'</button></div>';
     let ok=false; ask.onclick=e=>{const b=e.target.closest('button');const f=ask.querySelector('input');if(b&&b.value==='y'){if(f&&!f.value.trim()){f.focus();return;}ok=f?f.value.trim():true;}if(b||e.target===ask)ask.close();};
-    ask.onclose=()=>done(ok); ask.showModal();
+    ask.onclose=()=>{sheetColor(false);done(ok);}; ask.showModal(); sheetColor(true);
   });
 }
 
