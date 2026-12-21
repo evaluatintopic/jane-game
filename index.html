@@ -29,7 +29,7 @@
   --r:14px;
   --font:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
 }
-*{box-sizing:border-box}
+*,*:before,*:after{box-sizing:border-box}
 html{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;background:var(--main);-webkit-text-size-adjust:100%}
 html.alarmed,html.alarmed body{background:var(--point)}
 html.dim,html.dim body{background:#8a751c}
@@ -63,7 +63,7 @@ button,input{font:inherit;letter-spacing:inherit;color:inherit}
 .mini:disabled{color:#8a9197;cursor:default}
 .mini.on{background:#fff}
 .wait{position:relative;color:transparent!important;pointer-events:none}
-.wait:after{content:'';position:absolute;top:50%;left:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border:2.5px solid #8d8582;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+.wait:after{content:'';position:absolute;inset:0;margin:auto;width:20px;height:20px;border:2.5px solid #8d8582;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(1turn)}}
 .txt{border:0;background:none;padding:10px 0;min-height:44px;font-weight:500;font-size:15px;color:var(--sub);cursor:pointer}
 .set .txt{color:inherit}
@@ -165,7 +165,7 @@ fieldset{border:0;padding:0;margin:0 0 24px;min-width:0}
 details{font-size:15px}
 summary{cursor:pointer;font-weight:500;color:var(--sub);min-height:44px;display:flex;align-items:center;justify-content:space-between;list-style:none}
 summary::-webkit-details-marker{display:none}
-summary:after{content:'';width:8px;height:8px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin:-4px 4px 0 0}
+summary:after{content:'';width:10px;height:10px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin:-4px 4px 0 0}
 details[open] summary:after{transform:rotate(-135deg);margin-top:4px}
 details ul{margin:0 0 12px;padding-left:18px}
 details li{margin-bottom:6px}
