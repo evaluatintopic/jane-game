@@ -30,9 +30,10 @@
   --font:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
 }
 *{box-sizing:border-box}
-html{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;background:var(--paper);-webkit-text-size-adjust:100%}
-body{margin:0;font-family:var(--font);font-size:16px;line-height:1.5;letter-spacing:-.01em;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
-main{width:min(100%,480px);min-height:100vh;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column}
+html{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;background:var(--main);-webkit-text-size-adjust:100%}
+html.alarmed,html.alarmed body{background:var(--point)}
+body{background:var(--main);margin:0;font-family:var(--font);font-size:16px;line-height:1.5;letter-spacing:-.01em;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+main{background:var(--paper);width:min(100%,480px);min-height:100vh;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column}
 #app{flex:1;display:flex;flex-direction:column}
 h1,h2,h3,p{margin:0}
 h1,h2,h3{font-weight:700;letter-spacing:-.02em}
@@ -249,6 +250,7 @@ main{overflow-x:clip}
   @keyframes fade{from{opacity:0}}
   @keyframes wipe{from{clip-path:circle(0 at 50% 45%)}to{clip-path:circle(150% at 50% 45%)}}
 }
+@media (min-width:481px){html:not(.alarmed) body{background:var(--soft)}}
 @media (max-width:350px){.hero h1{font-size:32px}.mascot{width:80px}.codebox .big{font-size:38px}}
 </style>
 </head>
@@ -309,7 +311,7 @@ function options(minutes,stake){
 function picked(root){return {minutes:Number(root.querySelector('[name=minutes]:checked')?.value),stake:root.querySelector('#stake').value};}
 
 function home(){
-  $('alarm').innerHTML='';
+  $('alarm').innerHTML='';topColor(false);
   const join=mode==='join',back=mode==='resume';
   app.innerHTML='<div class="set hero"><div><h1>자네 지금<br>뭐하는 건가?</h1><p>안 들키고 미션 끝내기</p></div><button type="button" class="mascot" data-act="poke" aria-label="편지 캐릭터 건드리기">'+LETTER+'</button></div>'+
   (back?'':'<div class="tabs">'+btn('방 만들기','mode','tab',false,'data-to="create" aria-pressed="'+!join+'"')+btn('코드로 입장','mode','tab',false,'data-to="join" aria-pressed="'+join+'"')+'</div>')+
@@ -407,11 +409,13 @@ function ended(s){
   '<div style="margin-top:18px">'+(s.isHost?btn('다음 라운드 준비하기','restart'):'<p class="note">방장이 다음 라운드를 준비하면 대기실로 돌아가요.</p>')+account()+'</div></section>';
 }
 
+/* 아이폰 상태 표시줄 색을 화면 맨 위 색에 맞춤 */
+function topColor(red){document.documentElement.classList.toggle('alarmed',red);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=red?'#c8443a':'#ffd21e';}
 function alarm(){
   const me=state&&state.players.find(p=>p.id===state.me), box=$('alarm');
-  if(!state||state.phase!=='playing'||!me.pending){box.innerHTML='';buzzed='';return;}
+  if(!state||state.phase!=='playing'||!me.pending){box.innerHTML='';buzzed='';topColor(false);return;}
   if(buzzed===me.pending)return;
-  buzzed=me.pending; if(ask.open)ask.close(); try{navigator.vibrate&&navigator.vibrate([200,80,200]);}catch(e){}
+  buzzed=me.pending; topColor(true); if(ask.open)ask.close(); try{navigator.vibrate&&navigator.vibrate([200,80,200]);}catch(e){}
   box.innerHTML='<div class="alarm" role="alertdialog" aria-label="지목당했어요"><div class="in shout"><h1>자네 지금<br>뭐하는 건가?</h1><p class="ask">'+esc(who(me.pending))+'님의 추리</p><p class="guess">'+esc(me.guess)+'</p></div><div class="in">'+btn('맞아요, 들켰다','caught')+btn('땡! 틀렸어요','denied','btn line')+'<p class="note">비슷해도 정답! 거짓말은 공개할 때 들통나요.</p></div></div>';
   box.querySelector('button').focus({preventScroll:true});
 }
