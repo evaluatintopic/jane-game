@@ -262,7 +262,7 @@ const cfg = {room:(new URLSearchParams(location.search).get('room')||'').toUpper
 const API = "https://script.google.com/macros/s/AKfycby-QVTsp8fQjlOvJhseWzbxm9FxQoWJXH5i1PDsr7omKfKxqz4grEvTcFq_K9F57LtV/exec";
 const STORE='secret_mission_party_v2_session';
 const $=id=>document.getElementById(id), app=$('app'), notice=$('notice'), ask=$('ask');
-let session=null,state=null,busy=false,polling=false,holding=false,dirty=false,revision=0,skew=0,noticeTimer=0;
+let session=null,state=null,busy=false,polling=false,misses=0,holding=false,dirty=false,revision=0,skew=0,noticeTimer=0;
 let mode=cfg&&cfg.room?'join':'create', opened=new Set(), lastKey='', lastMe='', justOpened='', buzzed='', tapped=null;
 function tick_(ms){try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}}
 const fxTimers={};
@@ -280,7 +280,11 @@ async function remote(action,data){
   catch(e){throw new Error('서버에 연결하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.');}finally{clearTimeout(t);}
   if(j.e)throw new Error(j.e); return j.v;
 }
-function call(action,data){if(API)return remote(action,data);return new Promise((ok,no)=>{if(!window.google||!google.script||!google.script.run){no(new Error('배포된 웹앱 주소에서만 게임을 할 수 있어요.'));return;}google.script.run.withSuccessHandler(ok).withFailureHandler(no).api(action,data||{});});}
+/* 읽기만 하는 요청은 연결이 끊기면 두 번 더 시도. 값을 바꾸는 요청은 두 번 처리될 수 있어 다시 보내지 않음 */
+async function retry(action,data){
+  for(let i=0;;i++){try{return await remote(action,data);}catch(e){if(i>=2||(action!=='state'&&action!=='resume')||!/연결하지 못했어요/.test(e.message))throw e;await new Promise(r=>setTimeout(r,500*(i+1)));}}
+}
+function call(action,data){if(API)return retry(action,data);return new Promise((ok,no)=>{if(!window.google||!google.script||!google.script.run){no(new Error('배포된 웹앱 주소에서만 게임을 할 수 있어요.'));return;}google.script.run.withSuccessHandler(ok).withFailureHandler(no).api(action,data||{});});}
 function remember(){try{localStorage.setItem(STORE,JSON.stringify(session));}catch(e){}}
 function forget(){try{localStorage.removeItem(STORE);}catch(e){}}
 function errText(e){return String(e&&e.message||e).replace(/^Error:\s*/,'');}
@@ -441,8 +445,8 @@ async function mutate(action,extra){
 function gone(text){session=null;state=null;lastKey='';forget();mode=text?'join':'create';render();if(text)say(text,true);}
 async function poll(){
   if(!session||busy||polling||document.hidden)return; polling=true; const mine=session,rev=revision;
-  try{const r=await call('state',mine);if(session===mine&&rev===revision&&!busy){const a=Object.assign({},r);delete a.now;if(JSON.stringify(a)!==JSON.stringify(state))setState(r);}}
-  catch(x){if(session===mine){const t=errText(x);if(/참가 정보가 없어요|방을 찾을 수 없어요|방이 만료/.test(t))gone('이 방에서 나왔어요. 다시 들어오려면 코드를 입력하세요.');else say('연결이 불안정해요. 다시 시도하는 중이에요.',true);}}
+  try{const r=await call('state',mine);misses=0;if(session===mine&&rev===revision&&!busy){const a=Object.assign({},r);delete a.now;if(JSON.stringify(a)!==JSON.stringify(state))setState(r);}}
+  catch(x){if(session===mine){const t=errText(x);if(/참가 정보가 없어요|방을 찾을 수 없어요|방이 만료/.test(t))gone('이 방에서 나왔어요. 다시 들어오려면 코드를 입력하세요.');else if(++misses>=2)say('연결이 불안정해요. 다시 시도하는 중이에요.',true);}}
   finally{polling=false;}
 }
 
