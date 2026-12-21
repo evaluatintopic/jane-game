@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>자네 지금 뭐하는 건가?</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="description" content="안 들키고 미션 끝내기">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffd21e">
@@ -30,7 +30,7 @@
   --font:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
 }
 *,*:before,*:after{box-sizing:border-box}
-html{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;background:var(--main);-webkit-text-size-adjust:100%}
+html{touch-action:pan-y;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;background:var(--main);-webkit-text-size-adjust:100%}
 html.alarmed,html.alarmed body{background:var(--point)}
 html.dim,html.dim body{background:#8a751c}
 body{background:var(--main);margin:0;font-family:var(--font);font-size:16px;line-height:1.5;letter-spacing:-.01em;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
@@ -38,7 +38,10 @@ main{background:var(--paper);width:min(100%,480px);min-height:100vh;min-height:1
 #app{flex:1;display:flex;flex-direction:column}
 h1,h2,h3,p{margin:0}
 h1,h2,h3{font-weight:700;letter-spacing:-.02em}
-button,label,summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,.recover{-webkit-user-select:text;user-select:text}
+button,label{touch-action:manipulation}
+@media (hover:none){::-webkit-scrollbar{display:none}html{scrollbar-width:none}}
 button,input{font:inherit;letter-spacing:inherit;color:inherit}
 :focus,:focus-visible{outline:none}
 @media (hover:hover) and (pointer:fine){:focus-visible{outline:2px solid var(--ink);outline-offset:2px}}
@@ -162,14 +165,14 @@ fieldset{border:0;padding:0;margin:0 0 24px;min-width:0}
 .last{text-align:center}.last h2{font-size:22px;margin:2px 0}
 .last + .sheet{border-top:8px solid var(--soft)}
 .hint{background:var(--ink);color:#fff;padding:12px 20px;font-weight:600;font-size:15px}
-details{font-size:15px}
-summary{cursor:pointer;font-weight:500;color:var(--sub);min-height:44px;display:flex;align-items:center;justify-content:space-between;list-style:none}
-summary::-webkit-details-marker{display:none}
-summary:after{content:'';width:10px;height:10px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin:-4px 4px 0 0}
-details[open] summary:after{transform:rotate(-135deg);margin-top:4px}
-details ul{margin:0 0 12px;padding-left:18px}
-details li{margin-bottom:6px}
-.recover{font-size:13px;background:var(--soft);border-radius:10px;padding:12px;margin:8px 0 10px;word-break:break-all;user-select:all}
+.more{margin:0 -20px}
+.link{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0 20px;border:0;background:none;font-weight:500;font-size:15px;color:var(--sub);text-align:left;cursor:pointer}
+.link:after{content:'';width:9px;height:9px;border-right:2px solid #a9a29e;border-top:2px solid #a9a29e;transform:rotate(45deg);margin-right:3px}
+.link:active{background:var(--soft)}
+.rules{list-style:none;margin:14px 0 22px;padding:0;display:grid;gap:15px}
+.rules b{display:block;font-weight:600;line-height:1.4}
+.rules span{display:block;font-size:15px;color:var(--sub);line-height:1.5}
+.recover{font-size:14px;line-height:1.5;background:var(--soft);border-radius:var(--r);padding:14px 16px;margin:0 0 12px;word-break:break-all}
 
 /* 지목당함 */
 .alarm{color:var(--on-point);position:fixed;inset:0;z-index:20;background:var(--point);display:flex;flex-direction:column;overflow:auto;padding:0 0 max(24px,env(safe-area-inset-bottom))}
@@ -210,8 +213,11 @@ details li{margin-bottom:6px}
 /* 확인창과 알림 */
 dialog{border:0;padding:0;margin:auto auto 0;width:min(100%,480px);max-width:none;border-radius:22px 22px 0 0;background:#fff;color:var(--ink)}
 dialog::backdrop{background:rgba(22,24,26,.5)}
-dialog{touch-action:none}
-dialog .q:before{content:'';display:block;width:38px;height:5px;border-radius:3px;background:#d9d4d0;margin:-16px auto 15px}
+dialog{touch-action:none;overflow:hidden}
+dialog .q{outline:none;max-height:90vh;max-height:90dvh;overflow:hidden}
+dialog.scroll .q{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
+.grab{position:sticky;top:0;z-index:1;background:#fff;display:block;width:100%;height:28px;margin:-28px 0 0;touch-action:none}
+.grab:before{content:'';display:block;width:38px;height:5px;border-radius:3px;background:#d9d4d0;margin:0 auto;position:relative;top:11px}
 dialog.out::backdrop{opacity:0;transition:opacity .2s}
 dialog .q{padding:28px 20px max(20px,env(safe-area-inset-bottom))}
 dialog h2{font-size:22px;line-height:1.35;margin-bottom:6px}
@@ -228,7 +234,6 @@ main{overflow-x:clip}
   .mini:active,.pair button:active{transform:scale(.92);transition-duration:.07s}
   .tabs button:active,.seg label:active{transform:scale(.95);transition-duration:.07s}
   .txt:active{transform:scale(.96);opacity:.55;transition-duration:.07s}
-  summary:active{opacity:.5}
   .seg:before{transition:transform .3s cubic-bezier(.3,1.3,.5,1)}
   #app.tab .tabs:before{animation:slideL .3s cubic-bezier(.3,1.3,.5,1)}
   #app.tab .tabs:has(button:nth-child(2)[aria-pressed=true]):before{animation-name:slideR}
@@ -248,6 +253,17 @@ main{overflow-x:clip}
   .hero .eyes{animation:blink 5s linear 1s infinite}
   @keyframes blink{0%,30%,34%,80%,84%,100%{transform:none}32%,82%{transform:scaleY(.08)}}
   @keyframes look{0%,38%,100%{transform:none}44%,60%{transform:translateX(-42px)}66%,72%{transform:none}76%,88%{transform:translate(-21px,16px)}}
+  #app.back > *{animation:back .32s cubic-bezier(.2,.8,.2,1) both}
+  #app.tab form > *{animation:swapR .3s cubic-bezier(.2,.8,.2,1) both}
+  #app.tab .tabs:has(button:nth-child(1)[aria-pressed=true]) ~ form > *{animation-name:swapL}
+  .row.new,.feed li.new{animation:join .42s cubic-bezier(.2,1.3,.4,1) both}
+  .hint.new{animation:unfold .34s cubic-bezier(.2,.9,.3,1) both}
+  .link{transition:background-color .15s}
+  @keyframes back{from{transform:translateX(-32px);opacity:0}}
+  @keyframes swapR{from{transform:translateX(22px);opacity:0}}
+  @keyframes swapL{from{transform:translateX(-22px);opacity:0}}
+  @keyframes join{from{transform:translateY(14px) scale(.94);opacity:0}}
+  @keyframes unfold{from{clip-path:inset(0 0 100% 0);transform:translateY(-10px)}to{clip-path:inset(0)}}
   @keyframes enter{from{transform:translateX(32px);opacity:0}}
   @keyframes drop{from{transform:translateY(-130%) rotate(-9deg)}}
   @keyframes deal{from{transform:translateY(36px);opacity:0}}
@@ -297,7 +313,7 @@ function slideAway(el,from,done){
 /* 손가락으로 쓸어내려 닫기 */
 function swipeDown(el,limit,close){
   let id=null,y0=0,dy=0,t0=0,moved=false;
-  el.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('input'))return;id=e.pointerId;y0=e.clientY;dy=0;t0=e.timeStamp;moved=false;});
+  el.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('input,.recover')||(el.classList.contains('scroll')&&!e.target.closest('.grab')))return;id=e.pointerId;y0=e.clientY;dy=0;t0=e.timeStamp;moved=false;});
   window.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;dy=e.clientY-y0;if(!moved&&Math.abs(dy)<6)return;if(!moved){moved=true;el.style.animation='none';}el.style.transform='translateY('+(dy>0?dy:dy/8)+'px)';});
   const end=e=>{
     if(e.pointerId!==id)return; id=null; if(!moved)return;
@@ -322,13 +338,13 @@ function call(action,data){if(API)return retry(action,data);return new Promise((
 function remember(){try{localStorage.setItem(STORE,JSON.stringify(session));}catch(e){}}
 function forget(){try{localStorage.removeItem(STORE);}catch(e){}}
 function errText(e){return String(e&&e.message||e).replace(/^Error:\s*/,'');}
-function copy(text,done){const old=()=>{const el=document.createElement('textarea');el.value=text;document.body.appendChild(el);el.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}el.remove();if(ok)say(done);else window.prompt('길게 눌러 복사해 주세요.',text);};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>say(done)).catch(old);else old();}
+function copy(text,done){const old=()=>{const el=document.createElement('textarea');el.value=text;document.body.appendChild(el);el.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}el.remove();if(ok)say(done);else openSheet('<h2>길게 눌러 복사해 주세요</h2><div class="recover">'+esc(text)+'</div><button type="button" class="btn">닫기</button>');};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>say(done)).catch(old);else old();}
 function who(id){const p=state.players.find(p=>p.id===id);return p?p.name:'나간 사람';}
 function btn(text,act,cls,off,more){return '<button type="button" class="'+(cls||'btn')+'" data-act="'+act+'" '+(more||'')+(off?' disabled':'')+'>'+text+'</button>';}
 
 function setState(s){
   skew=s.now-Date.now(); delete s.now;
-  const key=s.code+s.round+s.phase; if(key!==lastKey){fx('enter');if(s.phase==='playing')fx('mail');if(s.phase==='ended')fx('deal');opened=new Set();lastKey=key;window.scrollTo(0,0);if(ask.open)ask.close();}
+  const key=s.code+s.round+s.phase; if(key!==lastKey){fx('enter');if(s.phase==='playing')fx('mail');if(s.phase==='ended')fx('deal');opened=new Set();seen=new Set();settled=false;lastKey=key;window.scrollTo(0,0);if(ask.open)ask.close();}
   const p=s.players.find(p=>p.id===s.me), mine=[key,p.caught,p.done].join();
   if(mine!==lastMe){if(p.caught||p.done)fx('stamp');lastMe=mine;}
   if(state&&state.phase==='playing'&&s.phase==='playing'&&s.swaps<state.swaps)fx('mail');
@@ -349,13 +365,12 @@ function home(){
   (back?'':'<div class="tabs">'+btn('방 만들기','mode','tab',false,'data-to="create" aria-pressed="'+!join+'"')+btn('코드로 입장','mode','tab',false,'data-to="join" aria-pressed="'+join+'"')+'</div>')+
   '<form class="sheet grow" id="entry">'+
   (join||back?'<label class="f" for="room">초대 코드</label><input class="code" id="room" type="text" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" value="'+esc(cfg&&cfg.room||'')+'" placeholder="6자리" required>':'')+
-  (back?'<label class="f" for="token">내 복구 코드</label><input id="token" type="text" autocomplete="off" placeholder="복구 코드 붙여넣기" required>':'<label class="f" for="name">닉네임</label><input id="name" type="text" maxlength="16" autocomplete="off" value="'+esc(draft.name)+'" placeholder="닉네임 입력" required>')+
+  (back?'<label class="f" for="token">내 복구 코드</label><input id="token" type="text" autocomplete="off" placeholder="복구 코드 붙여넣기" required>':'<label class="f" for="name">닉네임</label><input id="name" type="text" maxlength="16" autocomplete="off" enterkeyhint="done" value="'+esc(draft.name)+'" placeholder="닉네임 입력" required>')+
   (!join&&!back?options(draft.minutes,draft.stake):'')+
   '<button class="btn" type="submit">'+(back?'다시 접속하기':join?'입장하기':'방 만들기')+'</button>'+
   btn(back?'처음으로 돌아가기':'하던 게임에 다시 접속하기','mode','txt',false,'data-to="'+(back?'create':'resume')+'"')+(standalone()||back?'':btn('홈 화면에 추가하기','install','txt'))+'</form>';
 }
 
-function account(){return '<details id="d-acc"><summary>접속이 끊겼을 때 쓰는 복구 코드</summary><p class="note">다른 브라우저에서 방 코드와 함께 입력하면 이어서 할 수 있어요. 남에게 보여주면 내 미션도 보여요.</p><div class="recover">'+esc(session.token)+'</div>'+btn('복구 코드 복사하기','copy-token','mini')+'</details>';}
 const standalone=()=>{try{return navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;}catch(e){return false;}};
 let installEvent=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;});
@@ -367,26 +382,33 @@ function installSheet(){
     phone?['크롬 오른쪽 위 <b>점 세 개(⋮)</b>를 눌러요','<b>홈 화면에 추가</b>를 눌러요','이름을 확인하고 <b>추가</b>를 눌러요']:
     ['폰에서 이 주소를 열어요','크롬 메뉴나 공유 버튼에서 <b>홈 화면에 추가</b>를 눌러요'];
   const first=!API&&!inApp&&cfg&&cfg.room&&cfg.url;
-  ask.innerHTML='<div class="q"><h2>홈 화면에 추가하기</h2>'+(first?'<p>지금은 초대 링크로 들어와 있어요. 첫 주소로 옮긴 다음 이 버튼을 다시 눌러주세요.</p><a class="btn" target="_top" href="'+esc(cfg.url)+'">첫 주소로 옮기기</a>':'<ol class="steps">'+steps.map(t=>'<li>'+t+'</li>').join('')+'</ol>'+(ios&&!inApp?'<p>아이폰은 게임 시작 전에 추가해 주세요. 게임 중이라면 복구 코드가 필요해요.</p>':''))+'<button type="button" class="btn'+(first?' line':'')+'">'+(first?'나중에 하기':'알겠어요')+'</button></div>';
-  ask.onclick=e=>{if(e.target===ask||e.target.closest('button'))ask.close();}; ask.onclose=()=>sheetColor(false); ask.showModal(); sheetColor(true);
+  openSheet('<h2>홈 화면에 추가하기</h2>'+(first?'<p>지금은 초대 링크로 들어와 있어요. 첫 주소로 옮긴 다음 이 버튼을 다시 눌러주세요.</p><a class="btn" target="_top" href="'+esc(cfg.url)+'">첫 주소로 옮기기</a>':'<ol class="steps">'+steps.map(t=>'<li>'+t+'</li>').join('')+'</ol>'+(ios&&!inApp?'<p>아이폰은 게임 시작 전에 추가해 주세요. 게임 중이라면 복구 코드가 필요해요.</p>':''))+'<button type="button" class="btn'+(first?' line':'')+'">'+(first?'나중에 하기':'알겠어요')+'</button>');
 }
-function rules(){return '<details id="d-rule"><summary>규칙 보기</summary><ul>'+
-  '<li>미션을 몰래 끝내고 <b>성공 선언</b>을 해요. 먼저 성공한 순서대로 3점, 2점, 그다음은 1점이에요.</li>'+
-  '<li>거짓말해도 돼요. 가짜 미션을 흘리는 것도 작전이에요.</li>'+
-  '<li>눈치챘으면 <b>방해</b>해도 돼요. 말 걸기, 물건 치우기, 졸졸 따라다니기 다 괜찮아요. 힘으로 막는 건 안 돼요.</li>'+
-  '<li><b>지목</b>해서 무슨 미션인지 맞히면 그 사람은 실패, 나는 1점이에요. 틀리면 지목권이 사라져요. 지목권은 판마다 2장.</li>'+
-  '<li>물건이 없어서 못 하는 미션은 한 번 바꿀 수 있어요.</li>'+
-  '<li>상대가 싫다고 하면 바로 멈추고, 옮기거나 숨긴 물건은 끝나고 제자리에 돌려놔요.</li></ul></details>';}
+const RULES=[
+  ['몰래 성공하기','미션을 끝내고 성공 선언을 해요. 먼저 성공한 순서대로 3점, 2점, 그다음은 1점이에요.'],
+  ['거짓말하기','가짜 미션을 흘리는 것도 작전이에요.'],
+  ['방해하기','말 걸기, 물건 치우기, 졸졸 따라다니기 다 괜찮아요. 힘으로 막는 건 안 돼요.'],
+  ['지목하기','무슨 미션인지 맞히면 그 사람은 실패, 나는 1점이에요. 틀리면 지목권이 사라져요. 지목권은 판마다 2장.'],
+  ['미션 바꾸기','물건이 없어서 못 하는 미션은 한 번 바꿀 수 있어요.'],
+  ['꼭 지키기','상대가 싫다고 하면 바로 멈춰요. 옮기거나 숨긴 물건은 끝나고 제자리에 돌려놔요.']
+];
+function rulesSheet(){openSheet('<h2>규칙</h2><ul class="rules">'+RULES.map(x=>'<li><b>'+x[0]+'</b><span>'+x[1]+'</span></li>').join('')+'</ul><button type="button" class="btn">알겠어요</button>');}
+function codeSheet(){openSheet('<h2>복구 코드</h2><p>접속이 끊기거나 폰을 바꿨을 때, 방 코드와 함께 입력하면 이어서 할 수 있어요. 남에게 보여주면 내 미션도 보여요.</p><div class="recover">'+esc(session.token)+'</div><button type="button" class="btn" value="y">복사하기</button><button type="button" class="btn line" value="">닫기</button>',v=>{if(v)copy(session.token,'복구 코드를 복사했어요.');});}
+const CODE_LINK=()=>btn('접속이 끊겼을 때 쓰는 복구 코드','code','link');
+function more(){return '<div class="more">'+btn('규칙 보기','rules','link')+CODE_LINK()+'</div>';}
+/* 새로 생긴 줄에만 등장 움직임 */
+let seen=new Set(), settled=false;
+function fresh(key){const n=!seen.has(key);seen.add(key);return n&&settled?' new':'';}
 
 function lobby(s){
   const total=s.players.some(p=>p.score);
   return '<div class="set codebox"><p>초대 코드</p><div class="big">'+esc(s.code)+'</div>'+btn('초대 링크 복사하기','share')+'</div>'+
   '<section class="sheet"><div class="head"><h2>모인 사람</h2><span>'+s.players.length+'명 / 8명</span></div>'+
-  s.players.map(p=>'<div class="row"><div class="who"><b>'+esc(p.name)+'</b>'+(p.host?'<span class="tag">방장</span>':'')+(p.id===s.me?'<span class="tag">나</span>':'')+'</div>'+(total?'<span class="pt">'+p.score+'점</span>':'')+(s.isHost&&p.id!==s.me?btn('내보내기','kick','mini',false,'data-id="'+p.id+'"'):'')+'</div>').join('')+
+  s.players.map(p=>'<div class="row'+fresh('p'+p.id)+'"><div class="who"><b>'+esc(p.name)+'</b>'+(p.host?'<span class="tag">방장</span>':'')+(p.id===s.me?'<span class="tag">나</span>':'')+'</div>'+(total?'<span class="pt">'+p.score+'점</span>':'')+(s.isHost&&p.id!==s.me?btn('내보내기','kick','mini',false,'data-id="'+p.id+'"'):'')+'</div>').join('')+
   (s.players.length<2?'<div class="row empty">한 명만 더 오면 시작할 수 있어요</div>':'')+'</section>'+
   '<section class="sheet grow">'+(s.isHost?'<div id="opts">'+options(s.minutes,s.stake)+'</div>'+btn(s.players.length+'명으로 시작하기','start','btn',s.players.length<2):
   '<h2>'+(s.minutes<0?'아침 9시까지':TIMES[s.minutes]+' 동안')+' 해요</h2><p>'+(s.stake?'꼴찌 벌칙은 <b>'+esc(s.stake)+'</b>. ':'')+'방장이 시작하면 미션 봉투가 도착해요.</p>')+
-  '<div style="margin-top:16px">'+rules()+account()+(standalone()?'':btn('홈 화면에 추가하기','install','txt'))+btn('방 나가기','leave','txt')+'</div></section>';
+  '<div style="margin-top:16px">'+more()+(standalone()?'':btn('홈 화면에 추가하기','install','txt'))+btn('방 나가기','leave','txt')+'</div></section>';
 }
 
 function envelope(name,mission){
@@ -396,8 +418,8 @@ function envelope(name,mission){
   '<div class="paper"><h2>'+esc(mission[0])+'</h2>'+(mission[1]?'<p>※ '+esc(mission[1])+'</p>':'')+'</div></button>';
 }
 function feed(s){
-  const items=s.players.filter(p=>p.pending).map(p=>'<li><b>'+esc(who(p.pending))+'</b> → <b>'+esc(p.name)+'</b><br>“'+esc(p.guess)+'” 대답 기다리는 중'+(p.pending===s.me?' '+btn('지목 취소','cancel','mini',false,'data-id="'+p.id+'"'):'')+'</li>')
-  .concat(s.log.slice().reverse().map(l=>'<li><b>'+esc(who(l.by))+'</b> → <b>'+esc(who(l.to))+'</b> '+(l.hit?'<b class="hit">들킴</b>':'<b class="miss">땡</b>')+'<br>“'+esc(l.guess)+'”</li>'));
+  const items=s.players.filter(p=>p.pending).map(p=>'<li class="'+fresh('q'+p.pending+p.id+p.guess)+'"><b>'+esc(who(p.pending))+'</b> → <b>'+esc(p.name)+'</b><br>“'+esc(p.guess)+'” 대답 기다리는 중'+(p.pending===s.me?' '+btn('지목 취소','cancel','mini',false,'data-id="'+p.id+'"'):'')+'</li>')
+  .concat(s.log.map((l,i)=>[l,i]).reverse().map(([l,i])=>'<li class="'+fresh('l'+i)+'"><b>'+esc(who(l.by))+'</b> → <b>'+esc(who(l.to))+'</b> '+(l.hit?'<b class="hit">들킴</b>':'<b class="miss">땡</b>')+'<br>“'+esc(l.guess)+'”</li>'));
   return items.length?'<section class="sheet"><h2>지목 기록</h2><ul class="feed">'+items.join('')+'</ul></section>':'';
 }
 function stopBox(s,over){
@@ -414,11 +436,11 @@ function playing(s){
    me.done?'<div class="stampbox"><h2>성공 선언 완료</h2><p>친구들이 마지막에 판정해요. 그때까지 비밀!</p>'+btn('성공 선언 취소하기','undone','mini on')+'</div>':
    envelope(me.name,s.myMission)+'<div class="after">'+btn('미션 성공했어요','done','btn')+(s.swaps?btn('다른 미션으로 바꾸기 (1번 가능)','swap','txt'):'')+'</div>')+
   '</div>'+
-  (over?'<p class="hint">모두 결과가 나왔어요. 이제 공개할 시간!</p>':s.stops.length&&!s.stops.includes(s.me)?'<div class="hint ask-stop"><span>'+esc(who(s.stops[0]))+'님이 그만하자고 해요</span>'+btn('동의','stop','mini on')+'</div>':'')+
+  (over?'<p class="hint">모두 결과가 나왔어요. 이제 공개할 시간!</p>':s.stops.length&&!s.stops.includes(s.me)?'<div class="hint ask-stop'+fresh('stop'+s.stops[0])+'"><span>'+esc(who(s.stops[0]))+'님이 그만하자고 해요</span>'+btn('동의','stop','mini on')+'</div>':'')+
   (s.stake?'<p class="stake">꼴찌 벌칙 <b>'+esc(s.stake)+'</b></p>':'')+'<section class="sheet"><div class="head"><h2>수상한 사람이 있나요?</h2><span>지목권 '+s.tickets+'장</span></div>'+
   s.players.map(p=>{const can=p.id!==s.me&&!p.caught&&!p.done&&!p.pending;return '<div class="row"><div class="who"><b>'+esc(p.name)+'</b>'+(p.id===s.me?'<span class="tag">나</span>':'')+'<small>'+status(p)+'</small></div>'+(can?btn('지목','accuse','mini',!s.tickets,'data-id="'+p.id+'"'):'')+'</div>';}).join('')+'</section>'+
   feed(s)+
-  '<section class="sheet grow">'+rules()+account()+'<div style="margin-top:14px">'+stopBox(s,over)+'</div>'+'</section>';
+  '<section class="sheet grow">'+more()+'<div style="margin-top:14px">'+stopBox(s,over)+'</div>'+'</section>';
 }
 
 function ended(s){
@@ -438,7 +460,7 @@ function ended(s){
   '<section class="sheet last"><span class="note">이번 판 꼴찌</span><h2>'+loser+'</h2>'+(s.stake?'<p>벌칙: '+esc(s.stake)+'</p>':'')+'</section>'+
   '<section class="sheet rank grow"><div class="head"><h2>현재 점수</h2><span>성공 3·2·1점, 지목 1점</span></div>'+
   list.map(x=>'<div class="row"><i>'+(1+list.filter(y=>y.t>x.t).length)+'</i><div class="who"><b>'+esc(x.p.name)+'</b></div>'+(x.p.gain?'<span class="tag up">+'+x.p.gain+'</span>':'')+'<span class="pt">'+x.t+'점</span></div>').join('')+
-  '<div style="margin-top:18px">'+(s.isHost?btn('다음 라운드 준비하기','restart'):'<p class="note">방장이 다음 라운드를 준비하면 대기실로 돌아가요.</p>')+account()+'</div></section>';
+  '<div style="margin-top:18px">'+(s.isHost?btn('다음 라운드 준비하기','restart'):'<p class="note">방장이 다음 라운드를 준비하면 대기실로 돌아가요.</p>')+'<div class="more">'+CODE_LINK()+'</div></div></section>';
 }
 
 /* 아이폰 상태 표시줄 색을 화면 맨 위 색에 맞춤 */
@@ -454,9 +476,9 @@ function alarm(){
 
 function render(){
   if(!state){home();return;}
-  const open=[...app.querySelectorAll('details[open]')].map(d=>d.id), s=state;
+  const s=state;
   app.innerHTML=s.phase==='lobby'?lobby(s):s.phase==='playing'?playing(s):ended(s);
-  open.forEach(id=>{const d=$(id);if(d)d.open=true;}); dirty=false; tick(); alarm();
+  settled=true; dirty=false; tick(); alarm();
 }
 function tick(){
   const c=$('clock'); if(!c||!state||!state.endsAt)return;
@@ -478,7 +500,7 @@ async function mutate(action,extra){
   try{const r=await call(action,Object.assign({},session,extra||{}));if(r.left)gone();else setState(r);return true;}
   catch(x){say(errText(x),true);if(state&&(action==='settings'||action==='vote'))render();}finally{busy=false;if(wait)wait.classList.remove('wait');}
 }
-function gone(text){session=null;state=null;lastKey='';forget();mode=text?'join':'create';render();if(text)say(text,true);}
+function gone(text){fx('back');session=null;state=null;lastKey='';forget();mode=text?'join':'create';render();if(text)say(text,true);}
 async function poll(){
   if(!session||busy||polling||document.hidden)return; polling=true; const mine=session,rev=revision;
   try{const r=await call('state',mine);misses=0;if(session===mine&&rev===revision&&!busy){const a=Object.assign({},r);delete a.now;if(JSON.stringify(a)!==JSON.stringify(state))setState(r);}}
@@ -486,12 +508,31 @@ async function poll(){
   finally{polling=false;}
 }
 
+/* 아래에서 올라오는 창. pick은 버튼을 눌렀을 때, away는 그냥 닫았을 때 */
+let sheetGone=null;
+function openSheet(html,pick,away){
+  if(ask.open){const g=sheetGone;sheetGone=null;if(ask.getAnimations)ask.getAnimations().forEach(a=>a.cancel());ask.onclose=null;ask.close();if(g)g();}
+  ask.className=''; ask.style.animation=''; ask.style.transform='';
+  ask.innerHTML='<div class="q" tabindex="-1"><i class="grab"></i>'+html+'</div>';
+  let done=false; const leave=(fn,arg)=>{if(done)return;done=true;if(fn)fn(arg);};
+  sheetGone=()=>leave(away);
+  ask.onclick=e=>{
+    if(done)return; const b=e.target.closest('button');
+    if(b){const f=ask.querySelector('input');if(b.value==='y'&&f&&!f.value.trim()){f.focus();return;}const v=b.value==='y'?(f?f.value.trim():true):false;closeSheet(0);leave(pick,v);}
+    else if(e.target===ask){closeSheet(0);leave(away);}
+  };
+  ask.oncancel=e=>{e.preventDefault();closeSheet(0);leave(away);};
+  ask.onclose=()=>{sheetColor(false);const g=sheetGone;sheetGone=null;if(g)g();};
+  ask.showModal(); sheetColor(true);
+  const q=ask.firstElementChild; if(!q.querySelector('input'))q.focus({preventScroll:true}); q.scrollTop=0; ask.classList.toggle('scroll',q.scrollHeight>q.clientHeight+2);
+}
+function closeSheet(from){
+  if(!ask.open||ask.classList.contains('out'))return;
+  ask.classList.add('out'); sheetColor(false); const me=ask.firstElementChild;
+  slideAway(ask,from,()=>{if(ask.firstElementChild!==me)return;ask.classList.remove('out');if(ask.open)ask.close();});
+}
 function confirmBox(title,body,yes,cls,no,field){
-  return new Promise(done=>{
-    ask.innerHTML='<div class="q"><h2>'+title+'</h2><p>'+body+'</p>'+(field||'')+'<button type="button" class="btn '+(cls||'')+'" value="y">'+yes+'</button><button type="button" class="btn line" value="n">'+(no||'취소')+'</button></div>';
-    let ok=false; ask.onclick=e=>{const b=e.target.closest('button');const f=ask.querySelector('input');if(b&&b.value==='y'){if(f&&!f.value.trim()){f.focus();return;}ok=f?f.value.trim():true;}if(b||e.target===ask)ask.close();};
-    ask.onclose=()=>{sheetColor(false);done(ok);}; ask.showModal(); sheetColor(true);
-  });
+  return new Promise(done=>openSheet('<h2>'+title+'</h2><p>'+body+'</p>'+(field||'')+'<button type="button" class="btn '+(cls||'')+'" value="y">'+yes+'</button><button type="button" class="btn line" value="">'+(no||'취소')+'</button>',done,()=>done(false)));
 }
 
 /* 첫 등장: 편지가 떨어져 두리번거리다 나를 노려보고 제자리로 */
@@ -529,7 +570,8 @@ const ACT={
   install:installSheet,
   mode:b=>{const n=$('name');if(n)draft.name=n.value;const swap=mode!==b.dataset.to&&!!$('name')&&b.dataset.to!=='resume';mode=b.dataset.to;say('');if(swap)fx('tab');home();},
   share:()=>copy((cfg&&cfg.url||'')+'?room='+state.code,'초대 링크를 복사했어요. 단톡방에 붙여넣으세요.'),
-  'copy-token':()=>copy(session.token,'복구 코드를 복사했어요.'),
+  rules:rulesSheet,
+  code:codeSheet,
   open:b=>{opened.add(b.dataset.id);justOpened=b.dataset.id;render();justOpened='';},
   vote:b=>{if(busy)return;const p=state.players.find(p=>p.id===b.dataset.id),old=p.myVote,v=old===b.dataset.v?null:b.dataset.v;p.myVote=v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));mutate('vote',{target:p.id,value:v||'clear'}).then(ok=>{if(!ok){p.myVote=old;render();}});},
   start:async()=>{if(await confirmBox(state.players.length+'명으로 시작할까요?','시작하면 이번 라운드에는 새로 들어올 수 없어요.','시작하기'))mutate('start');},
@@ -561,12 +603,15 @@ document.addEventListener('change',e=>{
 document.addEventListener('focusout',e=>{if(e.target.id==='stake')setTimeout(()=>{if(dirty&&!busy&&state)render();},50);});
 
 swipeDown(notice,18,dy=>{clearTimeout(noticeTimer);slideAway(notice,dy,()=>{notice.textContent='';notice.style.animation='';});});
-swipeDown(ask,90,dy=>{ask.classList.add('out');slideAway(ask,dy,()=>{ask.classList.remove('out');ask.style.animation='';ask.close();});});
+swipeDown(ask,90,dy=>closeSheet(dy));
 
 /* 봉투: 누르고 있는 동안만 열림 */
 function hold(on){const el=$('env');if(on&&!el)return;holding=on;if(on)tick_(15);if(el)el.classList.toggle('open',on);if(!on&&dirty)render();}
 document.addEventListener('pointerdown',e=>{const el=e.target.closest('.env');if(!el)return;try{el.setPointerCapture(e.pointerId);}catch(x){}hold(true);});
 ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{if(holding)hold(false);}));
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault();},{passive:false});
+document.addEventListener('pointerup',e=>{const f=document.activeElement;if(f&&f.tagName==='INPUT'&&f.type==='text'&&!e.target.closest('input,label,button'))f.blur();});
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.env'))e.preventDefault();});
 document.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&e.target.id==='env'){e.preventDefault();if(!holding)hold(true);}});
 document.addEventListener('keyup',()=>{if(holding)hold(false);});
