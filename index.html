@@ -210,13 +210,16 @@ details li{margin-bottom:6px}
 /* 확인창과 알림 */
 dialog{border:0;padding:0;margin:auto auto 0;width:min(100%,480px);max-width:none;border-radius:22px 22px 0 0;background:#fff;color:var(--ink)}
 dialog::backdrop{background:rgba(22,24,26,.5)}
+dialog{touch-action:none}
+dialog .q:before{content:'';display:block;width:38px;height:5px;border-radius:3px;background:#d9d4d0;margin:-16px auto 15px}
+dialog.out::backdrop{opacity:0;transition:opacity .2s}
 dialog .q{padding:28px 20px max(20px,env(safe-area-inset-bottom))}
 dialog h2{font-size:22px;line-height:1.35;margin-bottom:6px}
 dialog p{margin-bottom:18px;color:var(--sub)}
 dialog input{margin-bottom:12px}
-#notice{position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:30;max-width:448px;margin:0 auto;border-radius:var(--r);background:var(--ink);color:#fff;font-weight:500;font-size:15px;padding:14px 18px}
+#notice{position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:30;max-width:448px;margin:0 auto;border-radius:var(--r);background:rgba(26,18,16,.88);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;color:#fff;font-weight:500;font-size:15px;padding:14px 18px}
 #notice:empty{display:none}
-#notice.bad{background:var(--point);color:var(--on-point)}
+#notice.bad{background:rgba(200,68,58,.93);color:var(--on-point)}
 /* 움직임: 화면이 바뀔 때만 한 번 */
 main{overflow-x:clip}
 @media (prefers-reduced-motion:no-preference){
@@ -250,6 +253,8 @@ main{overflow-x:clip}
   @keyframes deal{from{transform:translateY(36px);opacity:0}}
   @keyframes stamp{from{transform:scale(1.7);opacity:0}}
   @keyframes flip{from{transform:perspective(900px) rotateX(-75deg);opacity:.3}}
+  #notice.in{animation:toast .3s cubic-bezier(.2,1.3,.4,1)}
+  @keyframes toast{from{transform:translateY(calc(100% + 40px))}}
   @keyframes up{from{transform:translateY(100%)}}
   @keyframes fade{from{opacity:0}}
   @keyframes wipe{from{clip-path:circle(0 at 50% 45%)}to{clip-path:circle(150% at 50% 45%)}}
@@ -278,7 +283,30 @@ const TIMES={30:'30분',120:'2시간','-1':'아침까지'};
 const LETTER='<svg width="48" height="36" viewBox="0 0 440 324" aria-hidden="true"><rect width="440" height="324" rx="52" style="fill:var(--env)"/><g class="eyes"><circle cx="112" cy="164" r="60" fill="#fff" stroke="#1a1210" stroke-width="13"/><circle cx="328" cy="164" r="60" fill="#fff" stroke="#1a1210" stroke-width="13"/><g class="look"><circle cx="133" cy="180" r="31" fill="#1a1210"/><circle cx="349" cy="180" r="31" fill="#1a1210"/></g></g><path d="M9 22Q22 0 52 0H388Q418 0 431 22L258 178Q220 208 182 178Z" style="fill:var(--env-dark)"/><circle cx="220" cy="196" r="32" style="fill:var(--env-pin)"/></svg>';
 
 function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function say(text,bad){clearTimeout(noticeTimer);notice.className=bad?'bad':'';notice.textContent=text||'';if(text)noticeTimer=setTimeout(()=>{notice.textContent='';},bad?5000:2500);}
+function say(text,bad){
+  clearTimeout(noticeTimer); notice.getAnimations&&notice.getAnimations().forEach(a=>a.cancel()); notice.style.transform='';
+  notice.className=bad?'bad':''; notice.textContent=text||'';
+  if(text){void notice.offsetWidth;notice.classList.add('in');noticeTimer=setTimeout(()=>slideAway(notice,0,()=>{notice.textContent='';}),bad?5000:2500);}
+}
+/* 아래로 내보내기 */
+function slideAway(el,from,done){
+  if(!el.animate){done();return;}
+  const a=el.animate([{transform:'translateY('+from+'px)'},{transform:'translateY('+(el.offsetHeight+60)+'px)'}],{duration:190,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
+  a.onfinish=()=>{done();a.cancel();el.style.transform='';};
+}
+/* 손가락으로 쓸어내려 닫기 */
+function swipeDown(el,limit,close){
+  let id=null,y0=0,dy=0,t0=0,moved=false;
+  el.addEventListener('pointerdown',e=>{if(e.button||e.target.closest('input'))return;id=e.pointerId;y0=e.clientY;dy=0;t0=e.timeStamp;moved=false;});
+  window.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;dy=e.clientY-y0;if(!moved&&Math.abs(dy)<6)return;if(!moved){moved=true;el.style.animation='none';}el.style.transform='translateY('+(dy>0?dy:dy/8)+'px)';});
+  const end=e=>{
+    if(e.pointerId!==id)return; id=null; if(!moved)return;
+    if(e.type==='pointerup'&&dy>0&&(dy>limit||dy/Math.max(1,e.timeStamp-t0)>.45)){close(dy);return;}
+    const from=el.style.transform; el.style.transform=''; if(el.animate)el.animate([{transform:from},{transform:'none'}],{duration:260,easing:'cubic-bezier(.2,1.3,.4,1)'});
+  };
+  window.addEventListener('pointerup',end); window.addEventListener('pointercancel',end);
+  el.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false;}},true);
+}
 /* API 주소가 있으면 외부 사이트에서 fetch로, 없으면 Apps Script 안에서 직접 호출 */
 async function remote(action,data){
   const stop=new AbortController(), t=setTimeout(()=>stop.abort(),25000); let j;
@@ -531,6 +559,9 @@ document.addEventListener('change',e=>{
 });
 
 document.addEventListener('focusout',e=>{if(e.target.id==='stake')setTimeout(()=>{if(dirty&&!busy&&state)render();},50);});
+
+swipeDown(notice,18,dy=>{clearTimeout(noticeTimer);slideAway(notice,dy,()=>{notice.textContent='';notice.style.animation='';});});
+swipeDown(ask,90,dy=>{ask.classList.add('out');slideAway(ask,dy,()=>{ask.classList.remove('out');ask.style.animation='';ask.close();});});
 
 /* 봉투: 누르고 있는 동안만 열림 */
 function hold(on){const el=$('env');if(on&&!el)return;holding=on;if(on)tick_(15);if(el)el.classList.toggle('open',on);if(!on&&dirty)render();}
