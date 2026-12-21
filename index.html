@@ -449,7 +449,7 @@ function alarm(){
   if(!state||state.phase!=='playing'||!me.pending){box.innerHTML='';buzzed='';topColor(false);return;}
   if(buzzed===me.pending)return;
   buzzed=me.pending; topColor(true); if(ask.open)ask.close(); try{navigator.vibrate&&navigator.vibrate([200,80,200]);}catch(e){}
-  box.innerHTML='<div class="alarm" role="alertdialog" aria-label="지목당했어요" tabindex="-1"><div class="in shout"><h1>자네 지금<br>뭐하는 건가?</h1><p class="ask">'+esc(who(me.pending))+'님의 추리</p><p class="guess">'+esc(me.guess)+'</p></div><div class="in">'+btn('맞아요, 들켰다','caught')+btn('땡! 틀렸어요','denied','btn line')+'<p class="note">비슷해도 정답! 거짓말은 공개할 때 들통나요.</p></div></div>'; box.firstElementChild.focus({preventScroll:true});
+  box.innerHTML='<div class="alarm" role="alertdialog" aria-label="지목당했어요" tabindex="-1"><div class="in shout"><h1>자네 지금<br>뭐하는 건가?</h1><p class="ask">'+esc(who(me.pending))+'님의 추리</p><p class="guess">'+esc(me.guess)+'</p></div><div class="in">'+btn('헉! 들켰다','caught')+btn('땡! 틀렸어요','denied','btn line')+'<p class="note">비슷해도 정답! 거짓말은 공개할 때 들통나요.</p></div></div>'; box.firstElementChild.focus({preventScroll:true});
 }
 
 function render(){
