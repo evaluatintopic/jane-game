@@ -141,12 +141,17 @@ fieldset{border:0;padding:0;margin:0 0 24px;min-width:0}
 .env .label{color:var(--on-env);align-self:end;padding:0 22px 26px;text-align:center;position:relative}
 .env .label b{display:block;font-size:20px;font-weight:700}
 .env .label p{font-size:15px;font-weight:500;margin-top:2px}
-.env .paper{color:var(--ink);position:relative;margin:10px;border-radius:12px;background:#fff;padding:24px 20px;visibility:hidden;transform:translateY(20px)}
+.env .flap{position:absolute;left:0;top:0;width:100%;height:31.4%;transform-origin:50% 0;transform:perspective(700px) rotateX(0);transition:transform .2s cubic-bezier(.4,0,.6,1)}
+.env .pin{transition:opacity .12s,transform .12s;transform-origin:50% 20%}
+.env .label{transition:opacity .14s,transform .14s}
+.env .paper{color:var(--ink);position:relative;margin:10px;border-radius:12px;background:#fff;padding:24px 20px;visibility:hidden;opacity:0;transform:translateY(46%) scale(.94);transition:transform .16s ease-in,opacity .12s,visibility 0s linear .16s;box-shadow:0 -6px 18px rgba(80,50,10,.12)}
 .env .paper{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}
 .env .paper h2{font-size:28px;font-weight:800;line-height:1.4}
 .env .paper p{font-size:15px;font-weight:500;color:var(--sub)}
-.env.open .paper{visibility:visible;transform:none;transition:transform .16s ease-out}
-.env.open .label{visibility:hidden}
+.env.open .flap{transform:perspective(700px) rotateX(-180deg);transition:transform .42s cubic-bezier(.35,.6,.3,1) .05s}
+.env.open .pin{opacity:0;transform:scale(.7)}
+.env.open .label{opacity:0;transform:translateY(10px)}
+.env.open .paper{visibility:visible;opacity:1;transform:none;transition:transform .46s cubic-bezier(.2,1.25,.4,1) .2s,opacity .2s .2s,visibility 0s}
 .after{display:flex;flex-direction:column;align-items:center;margin-top:12px}
 .after .txt{margin:4px 0 -14px}
 .txt.swap{display:inline-flex;align-items:center;gap:6px;color:var(--ink,#1a1210);font-weight:600}
@@ -207,7 +212,7 @@ fieldset{border:0;padding:0;margin:0 0 24px;min-width:0}
 .alarm .note{color:inherit;text-align:center;margin-top:14px}
 .alarm .btn.line{background:#fff}
 
-@media (prefers-reduced-motion:reduce){.env.open .paper{transition:none}}
+@media (prefers-reduced-motion:reduce){.env .flap,.env .pin,.env .label,.env .paper,.env.open .flap,.env.open .paper{transition:none}}
 
 /* 공개 */
 .intro{padding:14px 20px 28px}
@@ -434,8 +439,8 @@ function lobby(s){
 }
 
 function envelope(name,mission){
-  return '<button type="button" class="env" id="env" aria-label="누르고 있는 동안 내 미션 보기"><svg class="body" viewBox="0 0 350 300" preserveAspectRatio="none" aria-hidden="true"><rect width="350" height="300" style="fill:var(--env)"/><path d="M0 0H350L300 82Q292 94 276 94H74Q58 94 50 82Z" style="fill:var(--env-dark)"/></svg>'+
-  '<svg style="position:absolute;left:50%;top:52px;margin-left:-22px" width="44" height="84" viewBox="0 0 44 84" aria-hidden="true"><path d="M22 16C2 34 42 48 22 66" fill="none" style="stroke:var(--env-pin)" stroke-width="3"/><circle cx="22" cy="14" r="11" style="fill:var(--env-pin)"/><circle cx="22" cy="68" r="11" style="fill:var(--env-pin)"/><circle cx="22" cy="14" r="3" fill="#fff"/><circle cx="22" cy="68" r="3" fill="#fff"/></svg>'+
+  return '<button type="button" class="env" id="env" aria-label="누르고 있는 동안 내 미션 보기"><svg class="body" viewBox="0 0 350 300" preserveAspectRatio="none" aria-hidden="true"><rect width="350" height="300" style="fill:var(--env)"/></svg><svg class="flap" viewBox="0 0 350 94" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H350L300 82Q292 94 276 94H74Q58 94 50 82Z" style="fill:var(--env-dark)"/></svg>'+
+  '<svg class="pin" style="position:absolute;left:50%;top:52px;margin-left:-22px" width="44" height="84" viewBox="0 0 44 84" aria-hidden="true"><path d="M22 16C2 34 42 48 22 66" fill="none" style="stroke:var(--env-pin)" stroke-width="3"/><circle cx="22" cy="14" r="11" style="fill:var(--env-pin)"/><circle cx="22" cy="68" r="11" style="fill:var(--env-pin)"/><circle cx="22" cy="14" r="3" fill="#fff"/><circle cx="22" cy="68" r="3" fill="#fff"/></svg>'+
   '<div class="label"><b>'+esc(name)+'님의 미션</b><p>꾹 눌러서 보기</p></div>'+
   '<div class="paper"><h2>'+esc(mission[0])+'</h2>'+(mission[1]?'<p>※ '+esc(mission[1])+'</p>':'')+'</div></button>';
 }
