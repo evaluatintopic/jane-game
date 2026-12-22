@@ -790,7 +790,8 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{sco
   const s0=loadSession(),q0=new URLSearchParams(location.search).get('room');const resume=!!(s0&&s0.code&&s0.pid&&(!q0||q0===s0.code));
   if(resume)app.innerHTML='<div class="set grow" style="display:grid;place-items:center"><span class="wait" style="width:40px;height:40px;display:block"></span></div>';else home();
   try{RT=await rtReady;}catch(e){home('서버에 연결하지 못했어요. 인터넷을 확인해 주세요.');return;}
-  RT.conn(c=>{online=c;let el=document.querySelector('.offline');if(!c&&!el){el=document.createElement('div');el.className='offline';el.textContent='연결이 끊겼어요. 다시 연결하는 중…';document.body.appendChild(el);}else if(c&&el)el.remove();
+  let offT=null,everOn=false;const offBanner=show=>{let el=document.querySelector('.offline');if(show&&!el){el=document.createElement('div');el.className='offline';el.textContent='연결이 끊겼어요. 다시 연결하는 중…';document.body.appendChild(el);}else if(!show&&el)el.remove();};
+  RT.conn(c=>{online=c;clearTimeout(offT);if(c){everOn=true;offBanner(false);}else offT=setTimeout(()=>offBanner(true),everOn?1500:6000);
     if(c&&me&&me.code&&room)RT.set(rpath()+'/players/'+me.pid+'/on',true);});
   const s=loadSession(),q=new URLSearchParams(location.search).get('room');
   if(s&&s.code&&s.pid&&(!q||q===s.code)){const cur=await RT.get('rooms/'+s.code);if(cur&&cur.players&&cur.players[s.pid]){me=s;enter();}else{saveSession(Object.assign({},s,{code:null,pid:null}));home('지난 게임은 끝났어요.');}}
