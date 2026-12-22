@@ -99,10 +99,12 @@ a.btn{text-decoration:none;margin-bottom:8px}
 .meta{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.meta i{font-style:normal;font-size:12px;font-weight:600;background:#fff;border-radius:6px;padding:1px 7px;color:var(--sub)}
 .chev{flex:none;color:#a39d9a}
 .picks{display:flex;flex-direction:column;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
-.addchip{display:flex;align-items:center;gap:6px;margin:auto auto 0;flex:none;position:relative;top:0;border:0;border-radius:999px;background:var(--soft);min-height:40px;padding:8px 16px;font-weight:600;font-size:14px;color:var(--ink);cursor:pointer;transition:transform .32s cubic-bezier(.2,1.9,.4,1)}
+.addchip{display:flex;align-items:center;gap:6px;margin:40px auto 0;flex:none;border:0;border-radius:999px;background:var(--soft);min-height:40px;padding:8px 16px;font-weight:600;font-size:14px;color:var(--ink);cursor:pointer;transition:transform .32s cubic-bezier(.2,1.9,.4,1)}
 .addchip:active{transform:scale(.95);transition-duration:.07s}
 .soon{text-align:center;font-size:14px;color:var(--sub);padding:6px 0 0}
-.joinrow{margin-top:26px;margin-bottom:56px}
+.joinrow{margin-top:26px}
+@media (max-height:740px){.hero.hub{padding-top:30px;padding-bottom:26px}.hero.hub h1{font-size:34px}.hero.hub .mascot{width:100px}.picks{padding-top:20px}.picks h2{margin-bottom:10px}.game{padding-top:13px;padding-bottom:13px}.glist{gap:8px}.joinrow{margin-top:18px}.addchip{margin-top:26px}.picks{padding-bottom:calc(16px + env(safe-area-inset-bottom))}}
+@media (max-height:660px){.hero.hub{padding-top:22px;padding-bottom:20px}.hero.hub .mascot{width:88px}.picks{padding-top:16px}.soon{padding-top:2px}.joinrow{margin-top:12px}.addchip{margin-top:20px}}
 .jr{display:flex;gap:8px}.jr input{flex:1;min-width:0}.jr .mini{min-height:52px;padding:0 20px;background:var(--ink);color:#fff;border-radius:var(--r);font-size:16px}
 .mascot{position:relative;flex:none;width:108px;padding:0;border:0;background:none;cursor:pointer}
 .mascot svg,#intro svg{display:block;width:100%;height:auto;overflow:visible}
