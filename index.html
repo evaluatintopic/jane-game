@@ -125,6 +125,7 @@ fieldset{border:0;padding:0;margin:0 0 24px;min-width:0}
 .row .who{flex:1;min-width:0}
 .row .who b{font-size:16px;font-weight:600;line-height:1.4}
 .row .who small{display:block;font-size:14px;color:var(--sub);line-height:1.4}
+.why{list-style:none;margin:2px 0 0;padding:0;font-size:14px;line-height:1.45;color:var(--sub)}.why em{font-style:normal;font-weight:600;color:var(--ink);margin-left:4px}
 .row .pt{font-weight:600;font-size:15px;white-space:nowrap}
 .tag{display:inline-block;background:var(--soft);border-radius:6px;font-size:12px;font-weight:600;line-height:20px;padding:0 6px;margin-left:6px;vertical-align:1px}
 .tag.up{background:var(--yellow);margin:0}
@@ -467,7 +468,8 @@ function ended(s){
     (hist?'<ul class="hist">'+hist+'</ul>':'')+(p.done&&!p.caught?'<p class="hist">인정 '+p.pass+'표, 실패 '+p.fail+'표</p>':'')+
     (p.caught?'':p.id===s.me?(p.done?'':'<div class="pair">'+btn('사실 성공했어요','late',' ')+'</div>'):p.done?'<div class="pair"><button type="button" data-act="vote" data-id="'+p.id+'" data-v="pass" aria-pressed="'+(p.myVote==='pass')+'">인정</button><button type="button" data-act="vote" data-id="'+p.id+'" data-v="fail" aria-pressed="'+(p.myVote==='fail')+'">실패</button></div>':'')+'</article>';
   };
-  const why=p=>{if(p.place==null)return '';const w=[];if(p.place)w.push('성공 '+p.place+'등 +'+(p.gain-p.hits));if(p.hits)w.push('지목 '+(p.hits>1?p.hits+'번 ':'')+'+'+p.hits);return '<small>'+(w.join(' · ')||'점수 없음')+'</small>';};
+  const NTH=['첫','두','세','네','다섯','여섯','일곱','여덟'];
+  const why=p=>{if(p.place==null)return '';const w=[];if(p.place)w.push([NTH[p.place-1]+' 번째로 미션 성공!',p.gain-p.hits]);if(p.hits)w.push(['상대 미션 '+(p.hits>1?p.hits+'번 ':'')+'맞히기 성공!',p.hits]);return '<ul class="why">'+(w.length?w.map(x=>'<li>'+x[0]+'<em>+'+x[1]+'</em></li>').join(''):'<li>점수 없음</li>')+'</ul>';};
   const open=s.players.some(p=>p.verdict==='pending'), list=s.players.slice().sort((a,b)=>b.gain-a.gain);
   const hi=Math.max(...list.map(p=>p.gain)), lo=Math.min(...list.map(p=>p.gain)), tie=hi===lo;
   const names=g=>list.filter(p=>p.gain===g).map(p=>esc(p.name)).join(', '), many=g=>list.filter(p=>p.gain===g).length>1;
