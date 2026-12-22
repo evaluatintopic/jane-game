@@ -329,12 +329,17 @@ main{overflow-x:clip}
   @keyframes wipe{from{clip-path:circle(0 at 50% 45%)}to{clip-path:circle(150% at 50% 45%)}}
 }
 @view-transition{navigation:auto}
-::view-transition-old(root){animation:.2s ease both vtout}
-::view-transition-new(root){animation:.34s cubic-bezier(.2,.8,.2,1) both vtin}
-html:active-view-transition-type(back)::view-transition-new(root){animation-name:vtback}
-@keyframes vtout{to{opacity:0}}
-@keyframes vtin{from{opacity:0;transform:translateX(28px)}}
-@keyframes vtback{from{opacity:0;transform:translateX(-28px)}}
+.navghost,.navghost *{animation:none!important;transition:none!important}
+.navghost{background-clip:content-box}
+::view-transition-group(root){animation-duration:.36s}
+::view-transition-old(root){animation:.36s cubic-bezier(.22,.8,.24,1) both vt-oldf}
+::view-transition-new(root){animation:.36s cubic-bezier(.22,.8,.24,1) both vt-newf}
+html:active-view-transition-type(back)::view-transition-old(root){animation-name:vt-oldb;z-index:2}
+html:active-view-transition-type(back)::view-transition-new(root){animation-name:vt-newb}
+@keyframes vt-oldf{to{transform:translateX(-28%);filter:brightness(.92)}}
+@keyframes vt-newf{from{transform:translateX(100%);box-shadow:-12px 0 32px rgba(0,0,0,.12)}}
+@keyframes vt-oldb{to{transform:translateX(100%)}}
+@keyframes vt-newb{from{transform:translateX(-28%);filter:brightness(.92)}}
 @media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
 @media (min-width:481px){html:not(.alarmed) body{background:var(--soft)}}
 @media (max-width:350px){.hero h1{font-size:32px}.mascot{width:80px}.codebox .big{font-size:38px}}
@@ -355,6 +360,26 @@ let session=null,state=null,busy=false,polling=false,misses=0,holding=false,dirt
 let mode=cfg&&cfg.room?'join':'create', opened=new Set(), lastKey='', lastMe='', justOpened='', buzzed='', tapped=null;
 function tick_(ms){try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}}
 const fxTimers={};
+/* 화면 넘기기: 지금 화면을 그대로 떠서 밀어내고, 새 화면을 맞닿게 들여옴 (빈 틈·깜박임 없음) */
+let sliding=null;
+function slideNav(dir,render){
+  const main=document.querySelector('main');
+  if(sliding){sliding();sliding=null;}
+  if(!main||!main.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){render();return;}
+  const r=main.getBoundingClientRect(),ghost=main.cloneNode(true);
+  ghost.removeAttribute('id');ghost.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+  ghost.classList.add('navghost');ghost.setAttribute('aria-hidden','true');
+  Object.assign(ghost.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:Math.max(r.height,innerHeight)+'px',margin:'0',zIndex:dir==='back'?'36':'1',pointerEvents:'none',overflow:'hidden'});
+  document.body.appendChild(ghost);
+  render();window.scrollTo(0,0);
+  const back=dir==='back',ease='cubic-bezier(.22,.8,.24,1)',d=360;
+  main.style.position='relative';main.style.zIndex=back?'1':'2';
+  const a1=ghost.animate(back?[{transform:'none',boxShadow:'-12px 0 32px rgba(0,0,0,.12)'},{transform:'translateX(100%)',boxShadow:'-12px 0 32px rgba(0,0,0,0)'}]:[{transform:'none',filter:'brightness(1)'},{transform:'translateX(-28%)',filter:'brightness(.92)'}],{duration:d,easing:ease,fill:'forwards'});
+  const a2=main.animate(back?[{transform:'translateX(-28%)',filter:'brightness(.92)'},{transform:'none',filter:'brightness(1)'}]:[{transform:'translateX(100%)',boxShadow:'-12px 0 32px rgba(0,0,0,.12)'},{transform:'none',boxShadow:'-12px 0 32px rgba(0,0,0,0)'}],{duration:d,easing:ease});
+  const done=()=>{ghost.remove();a2.cancel();main.style.position='';main.style.zIndex='';};
+  sliding=done;a1.onfinish=()=>{if(sliding===done){sliding=null;done();}};
+}
+
 const SCREEN_FX=['go','back','enter','tab'];
 function fx(name){if(SCREEN_FX.includes(name))SCREEN_FX.forEach(n=>{if(n!==name){clearTimeout(fxTimers[n]);app.classList.remove(n);}});clearTimeout(fxTimers[name]);app.classList.remove(name);void app.offsetWidth;app.classList.add(name);fxTimers[name]=setTimeout(()=>app.classList.remove(name),950);}
 const draft={name:'',minutes:120,stake:''};
@@ -583,7 +608,7 @@ async function mutate(action,extra){
   try{const r=await call(action,Object.assign({},session,extra||{}));if(r.left)gone();else setState(r);return true;}
   catch(x){say(errText(x),true);if(state&&(action==='settings'||action==='vote'))render();}finally{busy=false;if(wait)wait.classList.remove('wait');}
 }
-function gone(text){fx('back');session=null;state=null;lastKey='';forget();mode=text?'join':'create';render();if(text)say(text,true);}
+function gone(text){session=null;state=null;lastKey='';forget();mode=text?'join':'create';slideNav('back',()=>render());if(text)say(text,true);}
 async function poll(){
   if(!session||busy||polling||document.hidden)return; polling=true; const mine=session,rev=revision;
   try{const r=await call('state',mine);misses=0;if(session===mine&&rev===revision&&!busy){const a=Object.assign({},r);delete a.now;if(JSON.stringify(a)!==JSON.stringify(state))setState(r);}}
@@ -650,8 +675,8 @@ function poke(b){
 
 const ACT={
   poke:poke,
-  mission:()=>{view='mission';mode='create';fx('go');home();},
-  hub:()=>{const n=$('name');if(n)draft.name=n.value;view='hub';say('');fx('back');home();},
+  mission:()=>{slideNav('fwd',()=>{view='mission';mode='create';home();});},
+  hub:()=>{const n=$('name');if(n)draft.name=n.value;say('');slideNav('back',()=>{view='hub';home();});},
   install:installSheet,
   mode:b=>{const n=$('name');if(n)draft.name=n.value;const swap=mode!==b.dataset.to&&!!$('name')&&b.dataset.to!=='resume';mode=b.dataset.to;say('');if(swap)fx('tab');home();},
   share:()=>copy((cfg&&cfg.url||'')+'?room='+state.code,'초대 링크를 복사했어요. 단톡방에 붙여넣으세요.'),
@@ -681,7 +706,7 @@ document.addEventListener('touchstart',()=>{},{passive:true});
 ask.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='guess'&&!e.isComposing){e.preventDefault();ask.querySelector('[value=y]').click();}});
 document.addEventListener('submit',e=>{if(e.target.id==='entry')enter(e);if(e.target.id==='hubjoin'){e.preventDefault();const v=($('hubcode').value||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(/^\d{4}$/.test(v)){location.href='relay/?room='+v;return;}
-  if(v.length===6){view='mission';mode='join';if(cfg)cfg.room=v;fx('go');home();setTimeout(()=>{const n=$('name');if(n)n.focus();},50);return;}
+  if(v.length===6){slideNav('fwd',()=>{view='mission';mode='join';if(cfg)cfg.room=v;home();});setTimeout(()=>{const n=$('name');if(n)n.focus();},400);return;}
   say('초대 코드를 확인해 주세요. 4자리 숫자나 6자리예요.',true);}});
 document.addEventListener('change',e=>{
   if(e.target.name!=='minutes'&&e.target.id!=='stake')return;
