@@ -139,6 +139,14 @@ label.lb{display:block;font-weight:600;font-size:15px;margin-bottom:8px}
 .B .order span.now{background:#fff;color:var(--ink)}
 .order span.next{box-shadow:inset 0 0 0 2px currentColor}
 .order span.off{opacity:.4;text-decoration:line-through}
+.play.myturn{animation:ring 1s ease-in-out infinite alternate}
+@keyframes ring{from{box-shadow:inset 0 0 0 5px var(--ringc,var(--ink))}to{box-shadow:inset 0 0 0 11px var(--ringc,var(--ink))}}
+.play.B{--ringc:#fff}
+.turnof.me{display:inline-flex;align-self:flex-start;background:var(--ink);color:var(--main);border-radius:999px;padding:6px 14px;font-size:18px;animation:pulse .5s ease-in-out infinite alternate}
+.B .turnof.me{background:#fff;color:var(--point)}
+.stamp.me{background:var(--ink);color:#ffd21e;transform:rotate(4deg);animation-name:stampme}
+@keyframes stampme{0%{opacity:0;transform:rotate(4deg) scale(1.8)}25%{opacity:1;transform:rotate(4deg) scale(1)}75%{opacity:1}100%{opacity:0;transform:rotate(4deg) scale(.96)}}
+.nextme{margin-top:14px;font-weight:700;font-size:16px;min-height:24px}
 .fx{position:fixed;inset:0;pointer-events:none;display:grid;place-items:start center;padding-top:clamp(150px,26vh,240px);z-index:20}
 .stamp{font-size:64px;font-weight:900;letter-spacing:-.04em;padding:6px 26px;border-radius:22px;transform:rotate(-8deg);animation:stamp .7s cubic-bezier(.2,1.4,.4,1) both}
 .stamp.ok{background:var(--ink);color:#ffd21e}
@@ -281,6 +289,7 @@ const SFX={
   ok(){tone(880,0,.12,'triangle',.2);tone(1320,.09,.22,'triangle',.2);},
   no(){tone(170,0,.34,'square',.09,110);},
   tick(){tone(1000,0,.05,'sine',.08);},
+  me(){tone(740,0,.08,'square',.07);tone(988,.09,.08,'square',.07);tone(1318,.18,.16,'triangle',.16);},
   go(){tone(660,0,.1,'triangle',.16);tone(990,.1,.25,'triangle',.18);},
   cnt(){tone(520,0,.09,'sine',.14);},
   end(){tone(784,0,.15,'triangle',.18);tone(659,.15,.15,'triangle',.18);tone(523,.3,.35,'triangle',.18);}
@@ -392,7 +401,7 @@ function readyScr(){
   const allIn=mem.filter(i=>P()[i]&&P()[i].on).every(i=>rd[i]);
   paint('R'+JSON.stringify([g.round,t,rd,mem.map(i=>P()[i]&&P()[i].on),amHost()]),
    '<div class="play '+t+' watch" style="--tc:var(--t'+t.toLowerCase()+');--on-tc:var(--on-t'+t.toLowerCase()+')"><div class="hud"><span class="who">'+esc(label)+'</span><span class="score">'+TEAM.A+' '+(g.score.A||0)+' : '+(g.score.B||0)+' '+TEAM.B+'</span></div>'+
-   '<div class="ready enter"><h1>'+(mine?'우리 팀 차례!':esc(TEAM[t])+' 차례')+'</h1><p>'+(mine?'준비되면 아래 버튼을 눌러요. 키보드가 올라와요.':'다 같이 구경해요. 곧 시작해요.')+'</p>'+
+   '<div class="ready enter"><h1>'+(mine?'우리 팀 차례!':esc(TEAM[t])+' 차례')+'</h1><p>'+(mine?'준비되면 아래 버튼을 눌러요.':'다 같이 구경해요. 곧 시작해요.')+'</p>'+
    '<div class="list">'+mem.map(i=>'<span class="'+(rd[i]?'ok':'')+'">'+esc(nm(i))+(rd[i]?' 준비':'')+'</span>').join('')+'</div>'+
    (mine?(rd[me.pid]?'<p>다른 팀원을 기다리는 중…</p>':'<button class="btn" data-act="ready">준비 완료</button>'):'')+
    (amHost()&&!allIn?'<button class="txt" data-act="force" style="color:inherit">기다리지 않고 시작하기</button>':'')+'</div></div>');
@@ -404,7 +413,7 @@ function turnScr(){
   const key='T'+t+(mine?'m':'w');
   if(paint(key,'<div class="play '+t+(mine?'':' watch')+'" style="--tc:var(--t'+t.toLowerCase()+');--on-tc:var(--on-t'+t.toLowerCase()+');--hl:'+(t==='A'?'var(--point)':'var(--ink)')+'">'+
     '<div class="hud"><span class="who"><span id="tname">'+TEAM[t]+'</span></span><span class="clock" id="clock">0:00</span><span class="score" id="got">0개</span></div><div class="turnbar"><i id="tbar"></i></div>'+
-    '<div class="order" id="order"></div><div class="stage" id="stage"><div class="turnof" id="turnof"></div><div class="word" id="word"><span class="pre" id="pre"></span><span class="typed" id="typed"></span></div><div class="qbar" id="qbarw"><i id="qbar"></i></div></div></div>')){lastQ=null;lastRes='';lastCount=-1;}
+    '<div class="order" id="order"></div><div class="stage" id="stage"><div class="turnof" id="turnof"></div><div class="word" id="word"><span class="pre" id="pre"></span><span class="typed" id="typed"></span></div><div class="qbar" id="qbarw"><i id="qbar"></i></div><p class="nextme" id="nextme"></p></div></div>')){lastQ=null;lastRes='';lastCount=-1;myTurnN=-1;myTurnPrev=null;}
   // 순서 표시
   const n=q?q.n:0,idx=mem.indexOf(q&&q.who);
   const nx=nextOn(P(),mem,idx);$('order').innerHTML=mem.map((id,i)=>'<span class="'+(id===(q&&q.who)?'now':(mem.length>1&&i===nx&&nx!==idx?'next':''))+(P()[id]&&P()[id].on?'':' off')+'">'+esc(nm(id))+'</span>').join('');
@@ -419,13 +428,21 @@ function turnScr(){
   else{const ty=room.typing||{};$('typed').textContent=q?(myTurn?ans.value:(ty.n===q.n?ty.text:'')):'';}
   let car=$('word').querySelector('.car');if(q&&!fb&&now()>=q.at){if(!car){car=document.createElement('i');car.className='car';$('word').appendChild(car);}}else if(car)car.remove();
   $('turnof').className='turnof'+(myTurn&&!fb?' me':'');
-  $('turnof').textContent=q?(now()<tn.startAt?'':fb?(L.ok?nm(L.who)+' 정답!':nm(L.who)+' 땡!'):(myTurn?'내 차례! 뒷부분을 쳐요':nm(q.who)+' 차례')):'';
+  $('turnof').textContent=q?(now()<tn.startAt?'':fb?(L.ok?nm(L.who)+' 정답!':nm(L.who)+' 땡!'):(myTurn?'내 차례! 이어서 입력해요':nm(q.who)+' 차례')):'';
   // 결과 연출 (방금 끝난 문제)
   const rk=L?L.n+':'+L.ok:'';
   if(rk&&rk!==lastRes){const fresh=lastRes!==''||fb;lastRes=rk;
     if(fresh&&fb){if(L.ok){fx('<div class="stamp ok">정답!</div>');SFX.ok();buzz(30);const gEl=$('got');gEl.classList.remove('pop');void gEl.offsetWidth;gEl.classList.add('pop');}
-      else{fx('<div class="stamp no">땡!<small>'+(L.by==='time'?'시간 초과':'정답은 '+esc(BANK[L.idx].ans))+'</small></div>');SFX.no();buzz([60,40,60]);const st=$('stage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');}}}
+      else{fx('<div class="stamp no">땡!'+(L.by==='time'?'<small>시간 초과</small>':'')+'</div>');SFX.no();buzz([60,40,60]);const st=$('stage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');}}}
   shownFb=fb;
+  // 내 차례 강조
+  const live=myTurn&&!fb&&now()>=tn.startAt&&now()>=q.at;
+  app.querySelector('.play').classList.toggle('myturn',live);
+  const nxId=q?mem[nextOn(P(),mem,mem.indexOf(q.who))]:null;
+  $('nextme').textContent=(!myTurn&&mine&&nxId===me.pid&&mem.length>1)?'다음은 나예요. 준비!':'';
+  if(live&&myTurnN!==q.n){const fresh=myTurnN===-1||myTurnPrev!==me.pid;myTurnN=q.n;
+    if(fresh){fx('<div class="stamp me">내 차례!</div>');SFX.me();buzz([90,50,90]);try{ans.focus({preventScroll:true});}catch(e){}}}
+  if(q)myTurnPrev=q.who;
   // 입력창
   if(mine){bar.className='show '+t+(myTurn&&!fb&&now()>=tn.startAt?' mine':'');bar.style.setProperty('--tc',t==='A'?'#ffd21e':'#c8443a');
     ans.placeholder=myTurn?'뒷부분 입력':(q?nm(q.who)+' 차례예요':'');}
@@ -434,7 +451,7 @@ function turnScr(){
 function fx(html){const d=document.createElement('div');d.className='fx';d.innerHTML=html;document.body.appendChild(d);setTimeout(()=>d.remove(),900);}
 
 // 시계 (매 프레임)
-let raf=0,lastSec=-1,cntShown=-1,shownFb=false;
+let raf=0,lastSec=-1,cntShown=-1,shownFb=false,myTurnN=-1,myTurnPrev=null;
 function frame(){
   raf=requestAnimationFrame(frame);
   if(!room||room.phase!=='turn'||!$('clock'))return;
