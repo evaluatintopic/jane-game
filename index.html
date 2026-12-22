@@ -83,6 +83,11 @@ a.btn{text-decoration:none;margin-bottom:8px}
 .hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:44px 24px 38px}
 .hero h1{font-size:38px;line-height:1.22;white-space:nowrap;font-weight:800;letter-spacing:-.035em}
 .hero p{margin-top:8px;font-weight:500}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 20px 20px;background:var(--main);margin-top:-14px}
+.games>*{display:block;text-align:left;border:0;border-radius:16px;padding:13px 14px 12px;background:rgba(255,255,255,.5);color:var(--ink);text-decoration:none;font:inherit;cursor:pointer;transition:transform .25s cubic-bezier(.2,1.6,.4,1),background-color .15s}
+.games>*:active{transform:scale(.96)}
+.games .on{background:#fff;box-shadow:inset 0 0 0 2px var(--ink);cursor:default}
+.games b{display:block;font-size:16px;font-weight:700;line-height:1.35}.games small{display:block;font-size:13px;color:var(--sub);font-weight:500;line-height:1.4;margin-top:2px}
 .mascot{position:relative;flex:none;width:108px;padding:0;border:0;background:none;cursor:pointer}
 .mascot svg,#intro svg{display:block;width:100%;height:auto;overflow:visible}
 .eyes{transform-box:fill-box;transform-origin:50% 60%}
@@ -389,10 +394,11 @@ function picked(root){return {minutes:Number(root.querySelector('[name=minutes]:
 function home(){
   $('alarm').innerHTML='';topColor(false);
   const join=mode==='join',back=mode==='resume';
-  app.innerHTML='<div class="set hero"><div><h1>자네 지금<br>뭐하는 건가?</h1><p>안 들키고 미션 끝내기</p></div><button type="button" class="mascot" data-act="poke" aria-label="편지 캐릭터 건드리기">'+LETTER+'</button></div>'+
+  app.innerHTML='<div class="set hero"><div><h1>자네 지금<br>뭐하는 건가?</h1><p>'+(API?'PD 없이 하는 예능 게임':'안 들키고 미션 끝내기')+'</p></div><button type="button" class="mascot" data-act="poke" aria-label="편지 캐릭터 건드리기">'+LETTER+'</button></div>'+
+  (API&&!back?'<nav class="games" aria-label="게임 고르기"><button type="button" class="on" aria-current="true"><b>몰래 미션</b><small>안 들키고 미션 끝내기</small></button><a href="relay/" data-relay><b>이어 말하기</b><small>앞부분 보고 뒷부분 바로</small></a></nav>':'')+
   (back?'':'<div class="tabs">'+btn('방 만들기','mode','tab',false,'data-to="create" aria-pressed="'+!join+'"')+btn('코드로 입장','mode','tab',false,'data-to="join" aria-pressed="'+join+'"')+'</div>')+
   '<form class="sheet grow" id="entry">'+
-  (join||back?'<label class="f" for="room">초대 코드</label><input class="code" id="room" type="text" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" value="'+esc(cfg&&cfg.room||'')+'" placeholder="6자리" required>':'')+
+  (join||back?'<label class="f" for="room">초대 코드</label><input class="code" id="room" type="text" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" value="'+esc(cfg&&cfg.room||'')+'" placeholder="초대 코드" required>':'')+
   (back?'<label class="f" for="token">내 복구 코드</label><input id="token" type="text" autocomplete="off" placeholder="복구 코드 붙여넣기" required>':'<label class="f" for="name">닉네임</label><input id="name" type="text" maxlength="16" autocomplete="off" enterkeyhint="done" value="'+esc(draft.name)+'" placeholder="닉네임 입력" required>')+
   (!join&&!back?options(draft.minutes,draft.stake):'')+
   '<button class="btn" type="submit">'+(back?'다시 접속하기':join?'입장하기':'방 만들기')+'</button>'+
@@ -520,6 +526,7 @@ function tick(){
 async function enter(e){
   e.preventDefault(); if(busy)return; busy=true; revision++;
   const b=e.target.querySelector('[type=submit]'); b.classList.add('wait');
+  if(mode==='join'&&/^\d{4}$/.test(($('room')?.value||'').trim())){busy=false;b.classList.remove('wait');location.href='relay/?room='+$('room').value.trim()+'&n='+encodeURIComponent($('name')?.value||'');return;}
   const data=Object.assign({name:$('name')?.value,code:$('room')?.value,token:$('token')?.value.trim()},mode==='create'?picked(e.target):{});
   try{const r=await call(mode,data);session={code:r.code,token:r.token};remember();say('');setState(r.state);}
   catch(x){say(errText(x),true);}finally{busy=false;b.classList.remove('wait');}
