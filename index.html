@@ -35,7 +35,7 @@ html.alarmed,html.alarmed body{background:var(--point)}
 html.dim,html.dim body{background:#8a751c}
 body{background:var(--main);margin:0;font-family:var(--font);font-size:16px;line-height:1.5;letter-spacing:-.01em;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
 main{background:var(--paper);background-clip:content-box;padding-top:env(safe-area-inset-top);width:min(100%,480px);min-height:100vh;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column}
-.topcap{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:inherit;z-index:40;pointer-events:none}
+.topcap{position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 6px);background:inherit;z-index:40;pointer-events:none}
 #app{flex:1;display:flex;flex-direction:column}
 h1,h2,h3,p{margin:0}
 h1,h2,h3{font-weight:700;letter-spacing:-.02em}
@@ -355,7 +355,8 @@ let session=null,state=null,busy=false,polling=false,misses=0,holding=false,dirt
 let mode=cfg&&cfg.room?'join':'create', opened=new Set(), lastKey='', lastMe='', justOpened='', buzzed='', tapped=null;
 function tick_(ms){try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}}
 const fxTimers={};
-function fx(name){clearTimeout(fxTimers[name]);app.classList.add(name);fxTimers[name]=setTimeout(()=>app.classList.remove(name),950);}
+const SCREEN_FX=['go','back','enter','tab'];
+function fx(name){if(SCREEN_FX.includes(name))SCREEN_FX.forEach(n=>{if(n!==name){clearTimeout(fxTimers[n]);app.classList.remove(n);}});clearTimeout(fxTimers[name]);app.classList.remove(name);void app.offsetWidth;app.classList.add(name);fxTimers[name]=setTimeout(()=>app.classList.remove(name),950);}
 const draft={name:'',minutes:120,stake:''};
 const TIMES={30:'30분',120:'2시간','-1':'아침까지'};
 const RELAYTV='<svg viewBox="0 0 440 360" width="48" height="39" aria-hidden="true"><path class="body" d="M130 0H310Q440 0 440 130V164Q440 294 310 294H170L78 352Q62 361 66 343L80 294Q0 280 0 164V130Q0 0 130 0Z" style="fill:var(--env,#fff6e3)"/><g class="eyes"><circle cx="122" cy="140" r="60" fill="#fff" stroke="#1a1210" stroke-width="13"/><circle cx="318" cy="140" r="60" fill="#fff" stroke="#1a1210" stroke-width="13"/><g class="look"><circle cx="143" cy="156" r="31" fill="#1a1210"/><circle cx="339" cy="156" r="31" fill="#1a1210"/></g></g><circle cx="220" cy="214" r="32" style="fill:var(--env-pin,#c8443a)"/></svg>';

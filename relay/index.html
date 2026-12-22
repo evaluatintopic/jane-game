@@ -32,7 +32,7 @@ button,label{touch-action:manipulation}
 :focus,:focus-visible{outline:none}
 @media (hover:hover) and (pointer:fine){:focus-visible{outline:2px solid var(--ink);outline-offset:2px}}
 @media (hover:none){::-webkit-scrollbar{display:none}html{scrollbar-width:none}}
-.topcap{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:inherit;z-index:40;pointer-events:none}
+.topcap{position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 6px);background:inherit;z-index:40;pointer-events:none}
 #app{flex:1;display:flex;flex-direction:column}
 .set{background:var(--main);padding:20px 20px 24px}
 .sheet{background:var(--paper);padding:24px 20px}
@@ -254,12 +254,12 @@ body.typing #notice{bottom:calc(var(--kb) + 88px)}
   .txt:active,.back:active{transform:scale(.96);opacity:.55;transition-duration:.07s}
   #bar button:active{transform:scale(.92)}
   #bar button{transition:transform .32s cubic-bezier(.2,1.9,.4,1),opacity .2s}
-  #app.enter > *{animation:enter .36s cubic-bezier(.2,.8,.2,1) both}
-  #app.back > *{animation:back .32s cubic-bezier(.2,.8,.2,1) both}
-  #app.rise > *{animation:rise .42s cubic-bezier(.2,.9,.3,1) both}
-  #app.rise > :nth-child(2){animation-delay:.06s}#app.rise > :nth-child(3){animation-delay:.12s}
-  #app.tab form > :not(.tabs){animation:swapR .3s cubic-bezier(.2,.8,.2,1) both}
-  #app.tab.left form > :not(.tabs){animation-name:swapL}
+  #app.vt-enter > *{animation:enter .36s cubic-bezier(.2,.8,.2,1) both}
+  #app.vt-back > *{animation:back .32s cubic-bezier(.2,.8,.2,1) both}
+  #app.vt-rise > *{animation:rise .42s cubic-bezier(.2,.9,.3,1) both}
+  #app.vt-rise > :nth-child(2){animation-delay:.06s}#app.vt-rise > :nth-child(3){animation-delay:.12s}
+  #app.vt-tab form > :not(.tabs){animation:swapR .3s cubic-bezier(.2,.8,.2,1) both}
+  #app.vt-tab.vt-left form > :not(.tabs){animation-name:swapL}
   .new{animation:join .42s cubic-bezier(.2,1.3,.4,1) both}
   .deal > *{animation:deal .42s cubic-bezier(.2,.9,.3,1) both}
   .deal > :nth-child(2){animation-delay:.05s}.deal > :nth-child(3){animation-delay:.1s}.deal > :nth-child(4){animation-delay:.15s}.deal > :nth-child(5){animation-delay:.2s}.deal > :nth-child(6){animation-delay:.25s}.deal > :nth-child(n+7){animation-delay:.3s}
@@ -449,7 +449,7 @@ function closeSheet(from){
 function confirmBox(title,body,yes,cls,no){return new Promise(done=>openSheet('<h2>'+title+'</h2><p>'+body+'</p><button type="button" class="btn '+(cls||'')+'" value="y">'+yes+'</button><button type="button" class="btn line" value="">'+(no||'취소')+'</button>',done,()=>done(false)));}
 swipeDown(notice,18,dy=>{clearTimeout(noticeTimer);slideAway(notice,dy,()=>{notice.textContent='';});});
 swipeDown(ask,90,dy=>closeSheet(dy));
-const appFx={};function play(name,ms){if(reduce())return;clearTimeout(appFx[name]);app.classList.remove(name);void app.offsetWidth;app.classList.add(name);appFx[name]=setTimeout(()=>app.classList.remove(name),ms||700);}
+const appFx={},VT=['vt-enter','vt-back','vt-rise','vt-tab'];function play(name,ms){if(reduce())return;name='vt-'+name;VT.forEach(n=>{clearTimeout(appFx[n]);app.classList.remove(n);});void app.offsetWidth;app.classList.add(name);appFx[name]=setTimeout(()=>app.classList.remove(name,'vt-left'),ms||700);}
 /* 바뀐 부분만 고치기: 같은 화면이면 요소를 그대로 두고 내용만 맞춤 */
 function morphKids(from,to){
   const key=n=>n.nodeType===1?n.getAttribute('data-key'):null;
@@ -498,10 +498,10 @@ function paintRibbons(t){const el=app.querySelector('.aura');if(!el||el.dataset.
 
 /* ───── 첫 화면 ───── */
 const BACK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
-let homeTab='make',draftName=null;function poke(){}
+let homeTab='make',draftName=null,urlRoom=new URLSearchParams(location.search).get('room');function poke(){}
 function home(msg,anim){
   setBg('#ffd21e');bar.className='';stopDemo();curKind='home';lastKey='';lastPhase='';
-  const q=new URLSearchParams(location.search).get('room');if(q)homeTab='join';
+  const q=urlRoom;if(q)homeTab='join';
   const s=loadSession()||{};
   app.innerHTML='<div class="set gamebar"><a class="back" href="../">'+BACK+'게임 고르기</a></div><div class="set hero"><div><h1>이어<br>말하기</h1><p>앞부분이 뜨면, 뒷부분을 바로!</p></div><button type="button" class="mascot" data-act="poke" aria-label="말풍선 캐릭터 건드리기">'+RELAYTV+'</button></div>'+
    '<form class="sheet grow enter" id="entry" style="padding-top:20px"><div class="tabs" role="group"><button type="button" data-tab="make" aria-pressed="'+(homeTab==='make')+'">방 만들기</button><button type="button" data-tab="join" aria-pressed="'+(homeTab==='join')+'">코드로 입장</button></div>'+
@@ -543,7 +543,7 @@ const newId=()=>Math.random().toString(36).slice(2,10);
 async function enter(){
   if(unsub)unsub();
   const s=me;await RT.set(rpath()+'/players/'+s.pid+'/on',true);RT.ondis(rpath()+'/players/'+s.pid+'/on',false);
-  history.replaceState(null,'',location.pathname+'?room='+s.code);
+  urlRoom=null;
   unsub=RT.on(rpath(),v=>{if(!v){room=null;saveSession(null);if(unsub)unsub();unsub=null;home('방이 없어졌어요.');return;}
     if(!v.players||!v.players[me.pid]){room=null;saveSession(null);if(unsub)unsub();unsub=null;home('방에서 나왔어요.');return;}
     room=v;render();});
@@ -748,7 +748,7 @@ function submitAns(){if(!room||room.phase!=='turn')return;const q=room.turn.q;if
 
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act],[data-tab]');if(!b)return;
-  if(b.dataset.tab){if(b.dataset.tab===homeTab)return;const n=$('name');if(n)draftName=n.value;homeTab=b.dataset.tab;home();app.classList.toggle('left',homeTab==='make');play('tab',450);return;}
+  if(b.dataset.tab){if(b.dataset.tab===homeTab)return;const n=$('name');if(n)draftName=n.value;homeTab=b.dataset.tab;home();play('tab',450);app.classList.toggle('vt-left',homeTab==='make');return;}
   const a=b.dataset.act;unlockAudio();
   if(a==='poke'){const o=b.querySelector('.bubble');if(o)o.remove();const el=document.createElement('span');el.className='bubble';el.textContent=['걸스!','정보통!','맨!','해적!','태산!'][(poke.n=(poke.n||0)+1)%5];b.appendChild(el);setTimeout(()=>el.remove(),1200);
     const svg=b.querySelector('svg');if(svg.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)svg.animate([{transform:'none'},{transform:'scale(1.12,.86)'},{transform:'scale(.95,1.08) rotate(-4deg)'},{transform:'rotate(4deg)'},{transform:'none'}],{duration:420,easing:'ease-out'});SFX.tick();return;}
@@ -764,10 +764,11 @@ document.addEventListener('click',async e=>{
     else if(a==='share'){const url=location.origin+location.pathname+'?room='+me.code;const text='이어 말하기 하자! 초대 코드 '+me.code;
       if(navigator.share){try{await navigator.share({title:'이어 말하기',text,url});}catch(x){}}else{try{await navigator.clipboard.writeText(url);toast('초대 링크를 복사했어요.');}catch(x){toast(url);}}}
     else if(a==='leave'){if(room&&room.phase!=='lobby'&&room.phase!=='end'&&!(await confirmBox('게임에서 나갈까요?','같은 닉네임으로 다시 들어오면 이어서 할 수 있어요. 그동안 내 차례는 건너뛰어요.','나가기','red')))return;
-      const code=me.code,pid=me.pid,last=Object.keys(P()).length<=1;await RT.ondisOff('rooms/'+code+'/players/'+pid+'/on');if(unsub)unsub();unsub=null;room=null;saveSession(Object.assign({},me,{code:null,pid:null}));
-      if(last)await RT.set('rooms/'+code,null);else if(lastPhase==='lobby'||lastPhase==='end')await RT.set('rooms/'+code+'/players/'+pid,null);else await RT.set('rooms/'+code+'/players/'+pid+'/on',false);
-      if(b.closest('.foot')&&lastPhase==='end'){location.href='../';return;}
-      history.replaceState(null,'',location.pathname);home(null,'back');}
+      const code=me.code,pid=me.pid,last=Object.keys(P()).length<=1,ph=lastPhase,toHub=b.closest('.foot')&&ph==='end';
+      if(unsub)unsub();unsub=null;room=null;saveSession(Object.assign({},me,{code:null,pid:null}));
+      if(toHub)location.href='../';else home(null,'back');
+      (async()=>{try{await RT.ondisOff('rooms/'+code+'/players/'+pid+'/on');
+        if(last)await RT.set('rooms/'+code,null);else if(ph==='lobby'||ph==='end')await RT.set('rooms/'+code+'/players/'+pid,null);else await RT.set('rooms/'+code+'/players/'+pid+'/on',false);}catch(e){}})();}
   }catch(x){toast(x.message||'잠시 후 다시 해 주세요.');b.classList.remove('wait');}
 });
 document.addEventListener('submit',async e=>{
