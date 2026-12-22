@@ -98,7 +98,8 @@ a.btn{text-decoration:none;margin-bottom:8px}
 .gtxt b{font-size:17px;line-height:1.35}.gtxt>span:not(.meta){font-size:14px;color:var(--sub);font-weight:500}
 .meta{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.meta i{font-style:normal;font-size:12px;font-weight:600;background:#fff;border-radius:6px;padding:1px 7px;color:var(--sub)}
 .chev{flex:none;color:#a39d9a}
-.picks>.txt{display:block;margin:10px auto 0}
+.addchip{display:flex;align-items:center;gap:6px;margin:36px auto 0;border:0;border-radius:999px;background:var(--soft);min-height:40px;padding:8px 16px;font-weight:600;font-size:14px;color:var(--ink);cursor:pointer;transition:transform .32s cubic-bezier(.2,1.9,.4,1)}
+.addchip:active{transform:scale(.95);transition-duration:.07s}
 .soon{text-align:center;font-size:14px;color:var(--sub);padding:6px 0 0}
 .joinrow{margin-top:26px}
 .jr{display:flex;gap:8px}.jr input{flex:1;min-width:0}.jr .mini{min-height:52px;padding:0 20px;background:var(--ink);color:#fff;border-radius:var(--r);font-size:16px}
@@ -420,7 +421,7 @@ function hub(){
   card('', '<span class="t-relay"><em>원더</em><em>걸스</em></span>','이어 말하기','앞부분 보고 뒷부분 바로 치기',['2~12명','팀전','5분'],'relay/')+
   '<p class="soon">다른 게임도 곧 추가돼요</p></div>'+
   '<form class="joinrow" id="hubjoin"><label class="f" for="hubcode">초대 코드가 있나요?</label><div class="jr"><input id="hubcode" type="text" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="초대 코드 입력"><button class="mini on" type="submit">입장</button></div></form>'+
-  (standalone()?'':btn('홈 화면에 추가하기','install','txt'))+'</section>';
+  (standalone()?'':btn('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M12 8.5v7M8.5 12h7"/></svg>홈 화면에 추가하기','install','addchip'))+'</section>';
 }
 function home(){
   $('alarm').innerHTML='';topColor(false);
