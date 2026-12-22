@@ -200,6 +200,9 @@ label.lb{display:block;font-weight:600;font-size:15px;margin-bottom:8px}
 /* 입력창 */
 #bar{position:fixed;left:0;right:0;bottom:var(--kb);z-index:10;display:none;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--tc);transition:background .35s}
 #bar.show{display:block}
+html.kb main{position:fixed;top:var(--vvt,0px);left:0;right:0;height:var(--vvh,100%);min-height:0;overflow:hidden}
+html.kb .play{padding-bottom:84px}
+html.kb .aura .rib{bottom:0}
 #bar.mine{background:transparent}
 #bar form{display:flex;gap:8px;width:min(100%,452px);margin:0 auto}
 #ans{flex:1;min-width:0;height:56px;border:0;border-radius:16px;background:#fff;padding:0 18px;font-size:20px;font-weight:700;color:var(--ink);box-shadow:0 0 0 3px transparent;transition:box-shadow .2s}
@@ -808,7 +811,11 @@ document.addEventListener('submit',async e=>{
 });
 
 /* 키보드 높이에 맞춰 입력창 올리기 */
-if(window.visualViewport){const vv=visualViewport;const f=()=>{const kb=Math.max(0,innerHeight-vv.height-vv.offsetTop);document.documentElement.style.setProperty('--kb',kb+'px');};vv.addEventListener('resize',f);vv.addEventListener('scroll',f);}
+if(window.visualViewport){const vv=visualViewport,de=document.documentElement;const f=()=>{const kb=Math.max(0,innerHeight-vv.height-vv.offsetTop);de.style.setProperty('--kb',kb+'px');
+    /* 입력 중엔 화면을 보이는 영역에 고정: iOS가 페이지를 밀어 올려 문제가 가려지는 것 막기 */
+    const on=kb>80&&document.activeElement===ans;de.style.setProperty('--vvh',vv.height+'px');de.style.setProperty('--vvt',vv.offsetTop+'px');
+    if(on!==de.classList.contains('kb')){de.classList.toggle('kb',on);if(on)window.scrollTo(0,0);}};
+  vv.addEventListener('resize',f);vv.addEventListener('scroll',f);ans.addEventListener('focus',()=>setTimeout(f,60));ans.addEventListener('blur',()=>setTimeout(f,60));}
 document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 
 rtReady=connectRT();rtReady.catch(()=>{});
