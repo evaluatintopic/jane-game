@@ -1,5 +1,5 @@
 /* 항상 새 버전을 먼저 받고, 인터넷이 끊겼을 때만 저장해 둔 화면을 보여줍니다. */
-const CACHE='jane-v2';
+const CACHE='jane-v3';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{

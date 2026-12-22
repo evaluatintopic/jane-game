@@ -2,16 +2,16 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>자네 지금 뭐하는 건가?</title>
+<title>PD 없는 예능</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="안 들키고 미션 끝내기">
+<meta name="description" content="친구들끼리 바로 하는 예능 게임">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffd21e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="자네 지금">
-<meta property="og:title" content="자네 지금 뭐하는 건가?">
-<meta property="og:description" content="안 들키고 미션 끝내기">
+<meta name="apple-mobile-web-app-title" content="PD 없는 예능">
+<meta property="og:title" content="PD 없는 예능">
+<meta property="og:description" content="친구들끼리 바로 하는 예능 게임">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://evaluatintopic.github.io/jane-game/og.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -83,11 +83,25 @@ a.btn{text-decoration:none;margin-bottom:8px}
 .hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:44px 24px 38px}
 .hero h1{font-size:38px;line-height:1.22;white-space:nowrap;font-weight:800;letter-spacing:-.035em}
 .hero p{margin-top:8px;font-weight:500}
-.games{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 20px 20px;background:var(--main);margin-top:-14px}
-.games>*{display:block;text-align:left;border:0;border-radius:16px;padding:13px 14px 12px;background:rgba(255,255,255,.5);color:var(--ink);text-decoration:none;font:inherit;cursor:pointer;transition:transform .25s cubic-bezier(.2,1.6,.4,1),background-color .15s}
-.games>*:active{transform:scale(.96)}
-.games .on{background:#fff;box-shadow:inset 0 0 0 2px var(--ink);cursor:default}
-.games b{display:block;font-size:16px;font-weight:700;line-height:1.35}.games small{display:block;font-size:13px;color:var(--sub);font-weight:500;line-height:1.4;margin-top:2px}
+.hero.sub{padding-top:6px}
+.gamebar{padding:6px 8px 0}
+.backbtn{display:inline-flex;align-items:center;gap:2px;border:0;background:none;font-weight:600;font-size:15px;padding:10px 12px;min-height:44px;cursor:pointer;color:inherit}
+.hero.hub .mascot{width:118px}
+.picks h2{font-size:19px;margin-bottom:12px}
+.glist{display:grid;gap:10px}
+.game{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:20px;background:var(--soft);padding:16px 14px 16px 16px;text-align:left;color:var(--ink);text-decoration:none;font:inherit;cursor:pointer}
+.gtile{flex:none;width:60px;height:60px;border-radius:16px;display:grid;place-items:center;overflow:hidden}
+.t-mission{width:100%;height:100%;background:var(--main);display:grid;place-items:center}.t-mission svg{width:44px;height:auto;display:block}
+.t-relay{width:100%;height:100%;background:var(--point);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;font-weight:800;font-size:17px;letter-spacing:-.04em}
+.t-relay em{font-style:normal;color:#fff}.t-relay em+em{color:var(--ink)}
+.gtxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.gtxt b{font-size:17px;line-height:1.35}.gtxt>span:not(.meta){font-size:14px;color:var(--sub);font-weight:500}
+.meta{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.meta i{font-style:normal;font-size:12px;font-weight:600;background:#fff;border-radius:6px;padding:1px 7px;color:var(--sub)}
+.chev{flex:none;color:#a39d9a}
+.picks>.txt{display:block;margin:10px auto 0}
+.soon{text-align:center;font-size:14px;color:var(--sub);padding:6px 0 0}
+.joinrow{margin-top:26px}
+.jr{display:flex;gap:8px}.jr input{flex:1;min-width:0}.jr .mini{min-height:52px;padding:0 20px;background:var(--ink);color:#fff;border-radius:var(--r);font-size:16px}
 .mascot{position:relative;flex:none;width:108px;padding:0;border:0;background:none;cursor:pointer}
 .mascot svg,#intro svg{display:block;width:100%;height:auto;overflow:visible}
 .eyes{transform-box:fill-box;transform-origin:50% 60%}
@@ -287,6 +301,8 @@ main{overflow-x:clip}
   @keyframes blink{0%,30%,34%,80%,84%,100%{transform:none}32%,82%{transform:scaleY(.08)}}
   @keyframes look{0%,38%,100%{transform:none}44%,60%{transform:translateX(-42px)}66%,72%{transform:none}76%,88%{transform:translate(-21px,16px)}}
   #app.back > *{animation:back .32s cubic-bezier(.2,.8,.2,1) both}
+  #app.go > *{animation:swapR .32s cubic-bezier(.2,.8,.2,1) both}
+  .game{transition:transform .32s cubic-bezier(.2,1.9,.4,1),background-color .15s}.game:active{transform:scale(.97);transition-duration:.07s}
   #app.tab form > *{animation:swapR .3s cubic-bezier(.2,.8,.2,1) both}
   #app.tab .tabs:has(button:nth-child(1)[aria-pressed=true]) ~ form > *{animation-name:swapL}
   .row.new,.feed li.new{animation:join .42s cubic-bezier(.2,1.3,.4,1) both}
@@ -329,6 +345,8 @@ const fxTimers={};
 function fx(name){clearTimeout(fxTimers[name]);app.classList.add(name);fxTimers[name]=setTimeout(()=>app.classList.remove(name),950);}
 const draft={name:'',minutes:120,stake:''};
 const TIMES={30:'30분',120:'2시간','-1':'아침까지'};
+const TV='<svg viewBox="0 0 440 400" width="48" height="44" aria-hidden="true"><g stroke="#1a1210" stroke-width="16" stroke-linecap="round"><path d="M220 96L150 26"/><path d="M220 96L300 34"/></g><circle cx="146" cy="22" r="20" fill="#c8443a"/><circle cx="304" cy="30" r="20" fill="#c8443a"/><rect x="16" y="92" width="408" height="276" rx="70" fill="#1a1210"/><rect x="50" y="124" width="340" height="212" rx="44" fill="#fff6e3"/><g class="eyes"><circle cx="150" cy="230" r="58" fill="#fff" stroke="#1a1210" stroke-width="13"/><circle cx="290" cy="230" r="58" fill="#fff" stroke="#1a1210" stroke-width="13"/><g class="look"><circle cx="170" cy="246" r="29" fill="#1a1210"/><circle cx="310" cy="246" r="29" fill="#1a1210"/></g></g><circle cx="352" cy="158" r="13" fill="#c8443a"/><rect x="96" y="360" width="56" height="30" rx="15" fill="#1a1210"/><rect x="288" y="360" width="56" height="30" rx="15" fill="#1a1210"/></svg>';
+let view=(cfg&&cfg.room)?'mission':'hub';
 const LETTER='<svg width="48" height="36" viewBox="0 0 440 324" aria-hidden="true"><rect width="440" height="324" rx="52" style="fill:var(--env)"/><g class="eyes"><circle cx="112" cy="164" r="60" fill="#fff" stroke="#1a1210" stroke-width="13"/><circle cx="328" cy="164" r="60" fill="#fff" stroke="#1a1210" stroke-width="13"/><g class="look"><circle cx="133" cy="180" r="31" fill="#1a1210"/><circle cx="349" cy="180" r="31" fill="#1a1210"/></g></g><path d="M9 22Q22 0 52 0H388Q418 0 431 22L258 178Q220 208 182 178Z" style="fill:var(--env-dark)"/><circle cx="220" cy="196" r="32" style="fill:var(--env-pin)"/></svg>';
 
 function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -391,11 +409,24 @@ function options(minutes,stake){
 }
 function picked(root){return {minutes:Number(root.querySelector('[name=minutes]:checked')?.value),stake:root.querySelector('#stake').value};}
 
+const BACKI='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+const CHEV='<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+function hub(){
+  $('alarm').innerHTML='';topColor(false);
+  const card=(act,tile,title,desc,meta,href)=>(href?'<a class="game" href="'+href+'">':'<button type="button" class="game" data-act="'+act+'">')+'<span class="gtile">'+tile+'</span><span class="gtxt"><b>'+title+'</b><span>'+desc+'</span><span class="meta">'+meta.map(m=>'<i>'+m+'</i>').join('')+'</span></span>'+CHEV+(href?'</a>':'</button>');
+  app.innerHTML='<div class="set hero hub"><div><h1>PD 없는<br>예능</h1><p>친구들끼리 바로 하는 예능 게임</p></div><button type="button" class="mascot" data-act="poke" aria-label="TV 캐릭터 건드리기">'+TV+'</button></div>'+
+  '<section class="sheet grow picks"><h2>어떤 게임 할까요?</h2><div class="glist">'+
+  card('mission','<span class="t-mission">'+LETTER+'</span>','자네 지금 뭐하는 건가?','안 들키고 몰래 미션 끝내기',['2~8명','30분~아침까지'])+
+  card('', '<span class="t-relay"><em>원더</em><em>걸스</em></span>','이어 말하기','앞부분 보고 뒷부분 바로 치기',['2~12명','팀전','5분'],'relay/')+
+  '<p class="soon">다른 게임도 곧 추가돼요</p></div>'+
+  '<form class="joinrow" id="hubjoin"><label class="f" for="hubcode">초대 코드가 있나요?</label><div class="jr"><input id="hubcode" type="text" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="초대 코드 입력"><button class="mini on" type="submit">입장</button></div></form>'+
+  (standalone()?'':btn('홈 화면에 추가하기','install','txt'))+'</section>';
+}
 function home(){
   $('alarm').innerHTML='';topColor(false);
   const join=mode==='join',back=mode==='resume';
-  app.innerHTML='<div class="set hero"><div><h1>자네 지금<br>뭐하는 건가?</h1><p>'+(API?'PD 없이 하는 예능 게임':'안 들키고 미션 끝내기')+'</p></div><button type="button" class="mascot" data-act="poke" aria-label="편지 캐릭터 건드리기">'+LETTER+'</button></div>'+
-  (API&&!back?'<nav class="games" aria-label="게임 고르기"><button type="button" class="on" aria-current="true"><b>몰래 미션</b><small>안 들키고 미션 끝내기</small></button><a href="relay/" data-relay><b>이어 말하기</b><small>앞부분 보고 뒷부분 바로</small></a></nav>':'')+
+  if(API&&view==='hub')return hub();
+  app.innerHTML=(API?'<div class="set gamebar">'+btn(BACKI+'게임 고르기','hub','backbtn')+'</div>':'')+'<div class="set hero'+(API?' sub':'')+'"><div><h1>자네 지금<br>뭐하는 건가?</h1><p>안 들키고 미션 끝내기</p></div><button type="button" class="mascot" data-act="poke" aria-label="편지 캐릭터 건드리기">'+LETTER+'</button></div>'+
   (back?'':'<div class="tabs">'+btn('방 만들기','mode','tab',false,'data-to="create" aria-pressed="'+!join+'"')+btn('코드로 입장','mode','tab',false,'data-to="join" aria-pressed="'+join+'"')+'</div>')+
   '<form class="sheet grow" id="entry">'+
   (join||back?'<label class="f" for="room">초대 코드</label><input class="code" id="room" type="text" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" value="'+esc(cfg&&cfg.room||'')+'" placeholder="초대 코드" required>':'')+
@@ -578,7 +609,7 @@ function intro(){
   if(!slot||!slot.animate||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const r=slot.getBoundingClientRect(), H=window.innerHeight, W=window.innerWidth, bottom=hero.getBoundingClientRect().bottom;
   const box=document.createElement('div'); box.id='intro'; box.setAttribute('aria-hidden','true');
-  box.innerHTML='<div class="sky"></div><div class="face" style="left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px">'+LETTER+'</div>';
+  box.innerHTML='<div class="sky"></div><div class="face" style="left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px">'+slot.innerHTML+'</div>';
   document.body.appendChild(box); slot.style.visibility='hidden';
   const face=box.querySelector('.face'), look=box.querySelector('.look'), eyes=box.querySelector('.eyes'), title=hero.firstElementChild;
   const z=Math.min(2.3,W*.62/r.width), mid='translate('+(W/2-r.left-r.width/2)+'px,'+(H*.44-r.top-r.height/2)+'px)';
@@ -597,13 +628,15 @@ function intro(){
 let pokes=0;
 function poke(b){
   const old=b.querySelector('.bubble'); if(old)old.remove();
-  const el=document.createElement('span'); el.className='bubble'; el.textContent=['뭘 봐?','수상한데...','자네 뭔가?','미션 중이지?'][pokes++%4]; b.appendChild(el);
+  const el=document.createElement('span'); el.className='bubble'; el.textContent=(b.closest('.hub')?['PD 없음!','방송 중이야','채널 고정!','뭐 하고 놀까?']:['뭘 봐?','수상한데...','자네 뭔가?','미션 중이지?'])[pokes++%4]; b.appendChild(el);
   setTimeout(()=>el.remove(),1300);
   const svg=b.querySelector('svg'); if(svg.animate&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)svg.animate([{transform:'none'},{transform:'scale(1.14,.84)'},{transform:'scale(.94,1.1) rotate(-5deg)'},{transform:'rotate(5deg)'},{transform:'none'}],{duration:420,easing:'ease-out'});
 }
 
 const ACT={
   poke:poke,
+  mission:()=>{view='mission';mode='create';fx('go');home();},
+  hub:()=>{const n=$('name');if(n)draft.name=n.value;view='hub';say('');fx('back');home();},
   install:installSheet,
   mode:b=>{const n=$('name');if(n)draft.name=n.value;const swap=mode!==b.dataset.to&&!!$('name')&&b.dataset.to!=='resume';mode=b.dataset.to;say('');if(swap)fx('tab');home();},
   share:()=>copy((cfg&&cfg.url||'')+'?room='+state.code,'초대 링크를 복사했어요. 단톡방에 붙여넣으세요.'),
@@ -614,7 +647,7 @@ const ACT={
   start:async()=>{if(await confirmBox(state.players.length+'명으로 시작할까요?','시작하면 새로 들어올 수 없어요.','시작하기'))mutate('start');},
   finish:async()=>{if(await confirmBox('미션을 공개할까요?','한 명씩 열어보면서 판정해요.','공개하기'))mutate('finish');},
   restart:async()=>{if(await confirmBox('한 판 더 할까요?','같은 멤버로 대기실로 돌아가요. 점수는 새로 시작하고, 나왔던 미션은 다시 안 나와요.','한 판 더 하기'))mutate('restart');},
-  home:async()=>{if(!await confirmBox('처음 화면으로 갈까요?','이 게임 결과는 친구들 화면에 그대로 남아요. 한 판 더 하면 초대 코드로 다시 들어올 수 있어요.','처음 화면으로'))return;busy=true;try{await call('leave',session);}catch(e){}finally{busy=false;}gone();},
+  home:async()=>{if(!await confirmBox('처음 화면으로 갈까요?','이 게임 결과는 친구들 화면에 그대로 남아요. 한 판 더 하면 초대 코드로 다시 들어올 수 있어요.','처음 화면으로'))return;busy=true;try{await call('leave',session);}catch(e){}finally{busy=false;}view='hub';gone();},
   leave:async()=>{if(await confirmBox('방에서 나갈까요?','다시 들어오려면 초대 코드가 필요해요.','나가기','pink'))mutate('leave');},
   kick:async b=>{if(await confirmBox(esc(who(b.dataset.id))+'님을 내보낼까요?','초대 코드로 다시 들어올 수는 있어요.','내보내기','pink'))mutate('kick',{target:b.dataset.id});},
   swap:async()=>{if(await confirmBox('다른 미션으로 바꿀까요?','한 번만 바꿀 수 있고, 되돌릴 수 없어요.','바꾸기')&&await mutate('swap'))say('새 미션이 도착했어요. 봉투를 눌러 보세요.');},
@@ -631,7 +664,10 @@ const ACT={
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled){tapped=b;tick_(8);ACT[b.dataset.act](b);}});
 document.addEventListener('touchstart',()=>{},{passive:true});
 ask.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='guess'&&!e.isComposing){e.preventDefault();ask.querySelector('[value=y]').click();}});
-document.addEventListener('submit',e=>{if(e.target.id==='entry')enter(e);});
+document.addEventListener('submit',e=>{if(e.target.id==='entry')enter(e);if(e.target.id==='hubjoin'){e.preventDefault();const v=($('hubcode').value||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(/^\d{4}$/.test(v)){location.href='relay/?room='+v;return;}
+  if(v.length===6){view='mission';mode='join';if(cfg)cfg.room=v;fx('go');home();setTimeout(()=>{const n=$('name');if(n)n.focus();},50);return;}
+  say('초대 코드를 확인해 주세요. 4자리 숫자나 6자리예요.',true);}});
 document.addEventListener('change',e=>{
   if(e.target.name!=='minutes'&&e.target.id!=='stake')return;
   if(!state){Object.assign(draft,picked($('entry')));return;}

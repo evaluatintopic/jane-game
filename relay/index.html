@@ -550,6 +550,7 @@ document.addEventListener('click',async e=>{
     else if(a==='leave'){if(room&&room.phase!=='lobby'&&room.phase!=='end'&&!confirm('게임 중이에요. 정말 나갈까요?'))return;
       const code=me.code,pid=me.pid,last=Object.keys(P()).length<=1;await RT.ondisOff('rooms/'+code+'/players/'+pid+'/on');if(unsub)unsub();unsub=null;room=null;saveSession(Object.assign({},me,{code:null,pid:null}));
       if(last)await RT.set('rooms/'+code,null);else if(lastPhase==='lobby'||lastPhase==='end')await RT.set('rooms/'+code+'/players/'+pid,null);else await RT.set('rooms/'+code+'/players/'+pid+'/on',false);
+      if(b.closest('.foot')&&lastPhase==='end'){location.href='../';return;}
       history.replaceState(null,'',location.pathname);home();}
   }catch(x){toast(x.message||'잠시 후 다시 해 주세요.');b.classList.remove('wait');}
 });

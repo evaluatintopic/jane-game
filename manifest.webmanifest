@@ -1,7 +1,7 @@
 {
- "name": "자네 지금 뭐하는 건가?",
- "short_name": "자네 지금",
- "description": "안 들키고 미션 끝내기",
+ "name": "PD 없는 예능",
+ "short_name": "PD 없는 예능",
+ "description": "친구들끼리 바로 하는 예능 게임",
  "lang": "ko",
  "start_url": "./",
  "scope": "./",
