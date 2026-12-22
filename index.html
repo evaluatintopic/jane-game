@@ -165,6 +165,9 @@ fieldset{border:0;padding:0;margin:0 0 24px;min-width:0}
 .stake{background:var(--soft);padding:12px 20px;font-size:15px;color:var(--sub)}
 .stake b{color:var(--ink);font-weight:600;margin-left:6px}
 .stop{display:flex;flex-direction:column;align-items:center;gap:10px}
+.finish{display:grid;gap:8px;margin-top:18px}
+.finish .btn + .btn{margin-top:0}
+.finish .note{text-align:center;margin-top:4px}
 .result + .sheet{border-top:8px solid var(--soft)}
 .result .note{text-align:center}
 .podium{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -458,7 +461,7 @@ function ended(s){
   const card=p=>{
     if(!opened.has(p.id))return '<button type="button" class="sealed" data-act="open" data-id="'+p.id+'">'+LETTER+'<span class="s"><b>'+esc(p.name)+(p.id===s.me?' (나)':'')+'</b>눌러서 미션 열기</span></button>';
     const hist=s.log.filter(l=>l.to===p.id).map(l=>'<li>'+esc(who(l.by))+'님의 추리 “'+esc(l.guess)+'” '+(l.hit?'맞았대요':'틀렸대요')+'</li>').join('');
-    return '<article class="reveal'+(justOpened===p.id?' just':'')+'"><div class="nm"><b>'+esc(p.name)+(p.id===s.me?' (나)':'')+'</b><span class="vd '+p.verdict+'">'+VD[p.verdict]+'</span></div><h3>'+esc(p.mission[0])+'</h3>'+(p.mission[1]?'<p>※ '+esc(p.mission[1])+'</p>':'')+
+    return '<article class="reveal'+(justOpened===p.id?' just':'')+'"><div class="nm"><b>'+esc(p.name)+(p.id===s.me?' (나)':'')+'</b>'+(p.left?'<span class="tag">나감</span>':'')+'<span class="vd '+p.verdict+'">'+VD[p.verdict]+'</span></div><h3>'+esc(p.mission[0])+'</h3>'+(p.mission[1]?'<p>※ '+esc(p.mission[1])+'</p>':'')+
     (hist?'<ul class="hist">'+hist+'</ul>':'')+(p.done&&!p.caught?'<p class="hist">인정 '+p.pass+'표, 실패 '+p.fail+'표</p>':'')+
     (p.caught?'':p.id===s.me?(p.done?'':'<div class="pair">'+btn('사실 성공했어요','late',' ')+'</div>'):p.done?'<div class="pair"><button type="button" data-act="vote" data-id="'+p.id+'" data-v="pass" aria-pressed="'+(p.myVote==='pass')+'">인정</button><button type="button" data-act="vote" data-id="'+p.id+'" data-v="fail" aria-pressed="'+(p.myVote==='fail')+'">실패</button></div>':'')+'</article>';
   };
@@ -471,7 +474,7 @@ function ended(s){
   '<div class="cards">'+s.players.map(card).join('')+'</div>'+result+
   '<section class="sheet rank grow"><div class="head"><h2>점수</h2><span>성공 3·2·1점, 지목 1점</span></div>'+
   list.map(p=>'<div class="row"><i>'+(1+list.filter(y=>y.gain>p.gain).length)+'</i><div class="who"><b>'+esc(p.name)+'</b></div><span class="pt">'+p.gain+'점</span></div>').join('')+
-  '<div style="margin-top:18px">'+(s.isHost?btn('같은 멤버로 한 판 더','restart','btn line'):'<p class="note">방장이 한 판 더 하면 대기실로 돌아가요.</p>')+'<div class="more">'+CODE_LINK()+'</div></div></section>';
+  '<div class="finish">'+btn('처음 화면으로','home')+(s.isHost?btn('같은 멤버로 한 판 더','restart','btn line'):'<p class="note">방장이 한 판 더 하면 대기실로 돌아가요.</p>')+'</div><div class="more">'+CODE_LINK()+'</div></section>';
 }
 
 /* 아이폰 상태 표시줄 색을 화면 맨 위 색에 맞춤 */
@@ -588,6 +591,7 @@ const ACT={
   start:async()=>{if(await confirmBox(state.players.length+'명으로 시작할까요?','시작하면 새로 들어올 수 없어요.','시작하기'))mutate('start');},
   finish:async()=>{if(await confirmBox('미션을 공개할까요?','한 명씩 열어보면서 판정해요.','공개하기'))mutate('finish');},
   restart:async()=>{if(await confirmBox('한 판 더 할까요?','같은 멤버로 대기실로 돌아가요. 점수는 새로 시작하고, 나왔던 미션은 다시 안 나와요.','한 판 더 하기'))mutate('restart');},
+  home:async()=>{if(!await confirmBox('처음 화면으로 갈까요?','이 게임 결과는 친구들 화면에 그대로 남아요. 한 판 더 하면 초대 코드로 다시 들어올 수 있어요.','처음 화면으로'))return;busy=true;try{await call('leave',session);}catch(e){}finally{busy=false;}gone();},
   leave:async()=>{if(await confirmBox('방에서 나갈까요?','다시 들어오려면 초대 코드가 필요해요.','나가기','pink'))mutate('leave');},
   kick:async b=>{if(await confirmBox(esc(who(b.dataset.id))+'님을 내보낼까요?','초대 코드로 다시 들어올 수는 있어요.','내보내기','pink'))mutate('kick',{target:b.dataset.id});},
   swap:async()=>{if(await confirmBox('다른 미션으로 바꿀까요?','한 번만 바꿀 수 있고, 되돌릴 수 없어요.','바꾸기')&&await mutate('swap'))say('새 미션이 도착했어요. 봉투를 눌러 보세요.');},
