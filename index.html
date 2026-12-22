@@ -164,7 +164,13 @@ fieldset{border:0;padding:0;margin:0 0 24px;min-width:0}
 .ask-stop{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .ask-stop .mini{position:relative;min-height:32px;padding:5px 14px;font-size:14px;line-height:1.3;border-radius:8px}
 .ask-stop .mini:before{content:'';position:absolute;inset:-6px -4px}
-.ask-stop{padding-top:10px;padding-bottom:10px}
+.hint.ask-stop{padding-top:10px;padding-bottom:10px;position:relative;overflow:hidden;isolation:isolate;
+  background:linear-gradient(110deg,#a92f2b,#d4433a 22%,#ef7444 42%,#d63f58 62%,#b8352e 82%,#a92f2b);background-size:320% 100%;animation:stopflow 6s ease-in-out infinite alternate}
+.ask-stop:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,transparent 35%,rgba(255,190,140,.5) 50%,transparent 65%);background-size:250% 100%;mix-blend-mode:screen;opacity:.7;animation:stopsheen 3.6s ease-in-out infinite}
+.ask-stop .mini.on{color:var(--point)}
+@keyframes stopflow{from{background-position:0 0}to{background-position:100% 0}}
+@keyframes stopsheen{0%{background-position:150% 0}60%,100%{background-position:-100% 0}}
+@media (prefers-reduced-motion:reduce){.ask-stop,.ask-stop:after{animation:none}.ask-stop:after{display:none}}
 .stake{background:var(--soft);padding:12px 20px;font-size:15px;color:var(--sub)}
 .stake b{color:var(--ink);font-weight:600;margin-left:6px}
 .stop{display:flex;flex-direction:column;align-items:center;gap:10px}
