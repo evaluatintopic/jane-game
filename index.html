@@ -571,8 +571,9 @@ function ended(s){
 }
 
 /* 아이폰 상태 표시줄 색을 화면 맨 위 색에 맞춤 */
-function topColor(red){document.documentElement.classList.toggle('alarmed',red);if(red)document.documentElement.classList.remove('dim');const m=document.querySelector('meta[name=theme-color]');if(m)m.content=red?'#c8443a':'#ffd21e';}
-function sheetColor(on){const h=document.documentElement;if(h.classList.contains('alarmed'))return;h.classList.toggle('dim',on);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=on?'#8a751c':'#ffd21e';}
+function topColor(red){document.documentElement.classList.toggle('alarmed',red);if(red)document.documentElement.classList.remove('dim');setTheme(red?'#c8443a':'#ffd21e');}
+function setTheme(c){const o=document.querySelector('meta[name=theme-color]');if(o&&o.content===c)return;const n=document.createElement('meta');n.name='theme-color';n.content=c;if(o)o.replaceWith(n);else document.head.appendChild(n);}
+function sheetColor(on){const h=document.documentElement;if(h.classList.contains('alarmed'))return;h.classList.toggle('dim',on);setTheme(on?'#8a751c':'#ffd21e');}
 function alarm(){
   const me=state&&state.players.find(p=>p.id===state.me), box=$('alarm');
   if(!state||state.phase!=='playing'||!me.pending){box.innerHTML='';buzzed='';topColor(false);return;}

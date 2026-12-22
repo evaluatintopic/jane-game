@@ -406,7 +406,8 @@ const now=()=>RT?RT.now():Date.now();
 const nm=id=>P()[id]?P()[id].name:'?';
 const rpath=()=>'rooms/'+me.code;
 
-function setBg(c){document.documentElement.style.setProperty('--bg',c);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=c;}
+function setTheme(c){const o=document.querySelector('meta[name=theme-color]');if(o&&o.content===c)return;const n=document.createElement('meta');n.name='theme-color';n.content=c;if(o)o.replaceWith(n);else document.head.appendChild(n);}
+function setBg(c){document.documentElement.style.setProperty('--bg',c);setTheme(c);}
 
 
 /* ───── 화면 도구: 알림, 확인창, 진동, 부드러운 갱신 ───── */
@@ -434,7 +435,7 @@ function swipeDown(el,limit,close){
   window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);
   el.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false;}},true);
 }
-function dimTop(on){const m=document.querySelector('meta[name=theme-color]');if(!m)return;if(on){m.dataset.was=m.content;m.content='#7f6a14';}else if(m.dataset.was){m.content=m.dataset.was;delete m.dataset.was;}}
+function dimTop(on){const m=document.querySelector('meta[name=theme-color]');if(!m)return;if(on){dimTop.was=m.content;setTheme('#7f6a14');}else if(dimTop.was){setTheme(dimTop.was);dimTop.was=null;}}
 function openSheet(html,pick,away){
   if(ask.open){const g=sheetGone;sheetGone=null;ask.onclose=null;ask.close();if(g)g();}
   ask.className='';ask.style.animation='';ask.style.transform='';
