@@ -148,6 +148,8 @@ fieldset{border:0;padding:0;margin:0 0 24px;min-width:0}
 .env.open .label{visibility:hidden}
 .after{display:flex;flex-direction:column;align-items:center;margin-top:12px}
 .after .txt{margin:4px 0 -14px}
+.txt.swap{display:inline-flex;align-items:center;gap:6px;color:var(--ink,#1a1210);font-weight:600}
+.chip{display:inline-block;background:rgba(26,18,16,.1);border-radius:999px;font-size:12px;font-weight:600;line-height:22px;padding:0 8px}
 .stampbox{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:200px;gap:8px}
 .stampbox h2{font-size:28px;font-weight:800}
 .stampbox p{font-weight:500;max-width:19em}
@@ -406,7 +408,7 @@ const RULES=[
   ['미션 바꾸기','물건이 없어서 못 하는 미션은 한 번 바꿀 수 있어요.'],
   ['꼭 지키기','상대가 싫다고 하면 바로 멈춰요. 옮기거나 숨긴 물건은 끝나고 제자리에 돌려놔요.']
 ];
-function rulesSheet(){openSheet('<h2>규칙</h2><ul class="rules">'+RULES.map(x=>'<li><b>'+x[0]+'</b><span>'+x[1]+'</span></li>').join('')+'</ul><button type="button" class="btn">알겠어요</button>');}
+function rulesSheet(){openSheet('<h2>규칙</h2><ul class="rules">'+RULES.map(x=>'<li><b>'+x[0]+'</b><span>'+x[1]+'</span></li>').join('')+'</ul><button type="button" class="btn">확인</button>');}
 function codeSheet(){openSheet('<h2>복구 코드</h2><p>접속이 끊기거나 폰을 바꿨을 때, 방 코드와 함께 입력하면 이어서 할 수 있어요. 남에게 보여주면 내 미션도 보여요.</p><div class="recover">'+esc(session.token)+'</div><button type="button" class="btn" value="y">복사하기</button><button type="button" class="btn line" value="">닫기</button>',v=>{if(v)copy(session.token,'복구 코드를 복사했어요.');});}
 const CODE_LINK=()=>btn('접속이 끊겼을 때 쓰는 복구 코드','code','link');
 function more(){return '<div class="more">'+btn('규칙 보기','rules','link')+CODE_LINK()+'</div>';}
@@ -447,7 +449,7 @@ function playing(s){
   '<div class="set">'+
   (me.caught?'<div class="stampbox"><h2>들켰어요</h2><p>이번 미션은 실패!<br>이제 다른 사람을 방해하고 잡아보세요.</p></div>':
    me.done?'<div class="stampbox"><h2>성공 선언 완료</h2><p>친구들이 마지막에 판정해요. 그때까지 비밀!</p>'+btn('성공 선언 취소하기','undone','mini on')+'</div>':
-   envelope(me.name,s.myMission)+'<div class="after">'+btn('미션 성공했어요','done','btn')+(s.swaps?btn('다른 미션으로 바꾸기 (1번 가능)','swap','txt'):'')+'</div>')+
+   envelope(me.name,s.myMission)+'<div class="after">'+btn('미션 성공했어요','done','btn')+(s.swaps?btn('미션 교체<span class="chip">1번 가능</span>','swap','txt swap'):'')+'</div>')+
   '</div>'+
   (over?'<p class="hint">모두 결과가 나왔어요. 이제 공개할 시간!</p>':s.stops.length&&!s.stops.includes(s.me)?'<div class="hint ask-stop'+fresh('stop'+s.stops[0])+'"><span>'+esc(who(s.stops[0]))+'님이 그만하자고 해요</span>'+btn('동의','stop','mini on')+'</div>':'')+
   (s.stake?'<p class="stake">꼴찌 벌칙 <b>'+esc(s.stake)+'</b></p>':'')+'<section class="sheet"><div class="head"><h2>수상한 사람이 있나요?</h2><span>지목권 '+s.tickets+'장</span></div>'+
