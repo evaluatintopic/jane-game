@@ -162,8 +162,16 @@ fieldset{border:0;padding:0;margin:0 0 24px;min-width:0}
 .stake{background:var(--soft);padding:12px 20px;font-size:15px;color:var(--sub)}
 .stake b{color:var(--ink);font-weight:600;margin-left:6px}
 .stop{display:flex;flex-direction:column;align-items:center;gap:10px}
-.last{text-align:center}.last h2{font-size:22px;margin:2px 0}
-.last + .sheet{border-top:8px solid var(--soft)}
+.result + .sheet{border-top:8px solid var(--soft)}
+.result .note{text-align:center}
+.podium{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.podium div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:18px 10px;border-radius:18px;background:var(--yellow)}
+.podium .lose{background:var(--point);color:var(--on-point)}
+.podium span{font-size:14px;font-weight:600}
+.podium b{font-size:22px;font-weight:800;line-height:1.3}
+.podium em{font-style:normal;font-size:14px;font-weight:500}
+.penalty{margin-top:14px;text-align:center;color:var(--sub)}
+.penalty b{color:var(--ink);font-weight:600;margin-left:6px}
 .hint{background:var(--ink);color:#fff;padding:12px 20px;font-weight:600;font-size:15px}
 .more{margin:0 -20px}
 .link{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0 20px;border:0;background:none;font-weight:500;font-size:15px;color:var(--sub);text-align:left;cursor:pointer}
@@ -388,7 +396,7 @@ const RULES=[
   ['몰래 성공하기','미션을 끝내고 성공 선언을 해요. 먼저 성공한 순서대로 3점, 2점, 그다음은 1점이에요.'],
   ['거짓말하기','가짜 미션을 흘리는 것도 작전이에요.'],
   ['방해하기','말 걸기, 물건 치우기, 졸졸 따라다니기 다 괜찮아요. 힘으로 막는 건 안 돼요.'],
-  ['지목하기','무슨 미션인지 맞히면 그 사람은 실패, 나는 1점이에요. 틀리면 지목권이 사라져요. 지목권은 판마다 2장.'],
+  ['지목하기','무슨 미션인지 맞히면 그 사람은 실패, 나는 1점이에요. 틀리면 지목권이 사라져요. 지목권은 한 사람당 2장.'],
   ['미션 바꾸기','물건이 없어서 못 하는 미션은 한 번 바꿀 수 있어요.'],
   ['꼭 지키기','상대가 싫다고 하면 바로 멈춰요. 옮기거나 숨긴 물건은 끝나고 제자리에 돌려놔요.']
 ];
@@ -401,10 +409,9 @@ let seen=new Set(), settled=false;
 function fresh(key){const n=!seen.has(key);seen.add(key);return n&&settled?' new':'';}
 
 function lobby(s){
-  const total=s.players.some(p=>p.score);
   return '<div class="set codebox"><p>초대 코드</p><div class="big">'+esc(s.code)+'</div>'+btn('초대 링크 복사하기','share')+'</div>'+
   '<section class="sheet"><div class="head"><h2>모인 사람</h2><span>'+s.players.length+'명 / 8명</span></div>'+
-  s.players.map(p=>'<div class="row'+fresh('p'+p.id)+'"><div class="who"><b>'+esc(p.name)+'</b>'+(p.host?'<span class="tag">방장</span>':'')+(p.id===s.me?'<span class="tag">나</span>':'')+'</div>'+(total?'<span class="pt">'+p.score+'점</span>':'')+(s.isHost&&p.id!==s.me?btn('내보내기','kick','mini',false,'data-id="'+p.id+'"'):'')+'</div>').join('')+
+  s.players.map(p=>'<div class="row'+fresh('p'+p.id)+'"><div class="who"><b>'+esc(p.name)+'</b>'+(p.host?'<span class="tag">방장</span>':'')+(p.id===s.me?'<span class="tag">나</span>':'')+'</div>'+(s.isHost&&p.id!==s.me?btn('내보내기','kick','mini',false,'data-id="'+p.id+'"'):'')+'</div>').join('')+
   (s.players.length<2?'<div class="row empty">한 명만 더 오면 시작할 수 있어요</div>':'')+'</section>'+
   '<section class="sheet grow">'+(s.isHost?'<div id="opts">'+options(s.minutes,s.stake)+'</div>'+btn(s.players.length+'명으로 시작하기','start','btn',s.players.length<2):
   '<h2>'+(s.minutes<0?'아침 9시까지':TIMES[s.minutes]+' 동안')+' 해요</h2><p>'+(s.stake?'꼴찌 벌칙은 <b>'+esc(s.stake)+'</b>. ':'')+'방장이 시작하면 미션 봉투가 도착해요.</p>')+
@@ -430,7 +437,7 @@ function stopBox(s,over){
 function playing(s){
   const me=s.players.find(p=>p.id===s.me), over=s.players.every(p=>p.done||p.caught);
   const status=p=>p.caught?'들켰어요':p.done?'성공을 선언했어요':p.pending?'지목당했어요':'미션 중';
-  return '<div class="top"><span>'+s.round+'라운드</span>'+(s.endsAt?'<span class="clock" id="clock" role="timer"></span>':'')+'</div>'+
+  return '<div class="top"><span>'+(s.endsAt?'남은 시간':'')+'</span>'+(s.endsAt?'<span class="clock" id="clock" role="timer"></span>':'')+'</div>'+
   '<div class="set">'+
   (me.caught?'<div class="stampbox"><h2>들켰어요</h2><p>이번 미션은 실패!<br>이제 다른 사람을 방해하고 잡아보세요.</p></div>':
    me.done?'<div class="stampbox"><h2>성공 선언 완료</h2><p>친구들이 마지막에 판정해요. 그때까지 비밀!</p>'+btn('성공 선언 취소하기','undone','mini on')+'</div>':
@@ -452,15 +459,16 @@ function ended(s){
     (hist?'<ul class="hist">'+hist+'</ul>':'')+(p.done&&!p.caught?'<p class="hist">인정 '+p.pass+'표, 실패 '+p.fail+'표</p>':'')+
     (p.caught?'':p.id===s.me?(p.done?'':'<div class="pair">'+btn('사실 성공했어요','late',' ')+'</div>'):p.done?'<div class="pair"><button type="button" data-act="vote" data-id="'+p.id+'" data-v="pass" aria-pressed="'+(p.myVote==='pass')+'">인정</button><button type="button" data-act="vote" data-id="'+p.id+'" data-v="fail" aria-pressed="'+(p.myVote==='fail')+'">실패</button></div>':'')+'</article>';
   };
-  const list=s.players.map(p=>({p:p,t:p.score+p.gain})).sort((a,b)=>b.t-a.t);
-  const open=s.players.some(p=>p.verdict==='pending'),low=Math.min(...s.players.map(p=>p.gain)),last=s.players.filter(p=>p.gain===low);
-  const loser=open?'판정이 다 끝나면 나와요':last.length===s.players.length?'모두 동점! 가위바위보로 정하세요':last.map(p=>esc(p.name)).join(', ')+(last.length>1?' (가위바위보로 한 명)':'');
-  return '<div class="top"><span>'+s.round+'라운드 끝</span></div><div class="set intro"><h1>이제 까보자!</h1><p>'+s.threshold+'명 이상 인정하면 성공</p></div>'+
-  '<div class="cards">'+s.players.map(card).join('')+'</div>'+
-  '<section class="sheet last"><span class="note">이번 판 꼴찌</span><h2>'+loser+'</h2>'+(s.stake?'<p>벌칙: '+esc(s.stake)+'</p>':'')+'</section>'+
-  '<section class="sheet rank grow"><div class="head"><h2>현재 점수</h2><span>성공 3·2·1점, 지목 1점</span></div>'+
-  list.map(x=>'<div class="row"><i>'+(1+list.filter(y=>y.t>x.t).length)+'</i><div class="who"><b>'+esc(x.p.name)+'</b></div>'+(x.p.gain?'<span class="tag up">+'+x.p.gain+'</span>':'')+'<span class="pt">'+x.t+'점</span></div>').join('')+
-  '<div style="margin-top:18px">'+(s.isHost?btn('다음 라운드 준비하기','restart'):'<p class="note">방장이 다음 라운드를 준비하면 대기실로 돌아가요.</p>')+'<div class="more">'+CODE_LINK()+'</div></div></section>';
+  const open=s.players.some(p=>p.verdict==='pending'), list=s.players.slice().sort((a,b)=>b.gain-a.gain);
+  const hi=Math.max(...list.map(p=>p.gain)), lo=Math.min(...list.map(p=>p.gain)), tie=hi===lo;
+  const names=g=>list.filter(p=>p.gain===g).map(p=>esc(p.name)).join(', '), many=g=>list.filter(p=>p.gain===g).length>1;
+  const result=open?'<section class="sheet result"><p class="note">판정이 다 끝나면 결과가 나와요</p></section>':
+    '<section class="sheet result"><div class="podium"><div><span>1등</span><b>'+(tie?'없음':names(hi))+'</b><em>'+hi+'점</em></div><div class="lose"><span>꼴찌</span><b>'+(tie?'모두 동점':names(lo))+'</b><em>'+(tie?'가위바위보로 정하세요':many(lo)?'가위바위보로 한 명':lo+'점')+'</em></div></div>'+(s.stake?'<p class="penalty">벌칙 <b>'+esc(s.stake)+'</b></p>':'')+'</section>';
+  return '<div class="top"><span>게임 끝</span></div><div class="set intro"><h1>이제 까보자!</h1><p>'+s.threshold+'명 이상 인정하면 성공</p></div>'+
+  '<div class="cards">'+s.players.map(card).join('')+'</div>'+result+
+  '<section class="sheet rank grow"><div class="head"><h2>점수</h2><span>성공 3·2·1점, 지목 1점</span></div>'+
+  list.map(p=>'<div class="row"><i>'+(1+list.filter(y=>y.gain>p.gain).length)+'</i><div class="who"><b>'+esc(p.name)+'</b></div><span class="pt">'+p.gain+'점</span></div>').join('')+
+  '<div style="margin-top:18px">'+(s.isHost?btn('같은 멤버로 한 판 더','restart','btn line'):'<p class="note">방장이 한 판 더 하면 대기실로 돌아가요.</p>')+'<div class="more">'+CODE_LINK()+'</div></div></section>';
 }
 
 /* 아이폰 상태 표시줄 색을 화면 맨 위 색에 맞춤 */
@@ -574,12 +582,12 @@ const ACT={
   code:codeSheet,
   open:b=>{opened.add(b.dataset.id);justOpened=b.dataset.id;render();justOpened='';},
   vote:b=>{if(busy)return;const p=state.players.find(p=>p.id===b.dataset.id),old=p.myVote,v=old===b.dataset.v?null:b.dataset.v;p.myVote=v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));mutate('vote',{target:p.id,value:v||'clear'}).then(ok=>{if(!ok){p.myVote=old;render();}});},
-  start:async()=>{if(await confirmBox(state.players.length+'명으로 시작할까요?','시작하면 이번 라운드에는 새로 들어올 수 없어요.','시작하기'))mutate('start');},
+  start:async()=>{if(await confirmBox(state.players.length+'명으로 시작할까요?','시작하면 새로 들어올 수 없어요.','시작하기'))mutate('start');},
   finish:async()=>{if(await confirmBox('미션을 공개할까요?','한 명씩 열어보면서 판정해요.','공개하기'))mutate('finish');},
-  restart:async()=>{const left=state.players.filter(p=>p.verdict==='pending').length;if(await confirmBox('다음 라운드로 갈까요?',(left?'아직 판정이 안 끝난 사람이 '+left+'명 있어요. 이대로 가면 성공 점수를 못 받아요.':'이번 라운드 점수를 더하고 대기실로 돌아가요.'),'다음 라운드 준비하기'))mutate('restart');},
+  restart:async()=>{if(await confirmBox('한 판 더 할까요?','같은 멤버로 대기실로 돌아가요. 점수는 새로 시작하고, 나왔던 미션은 다시 안 나와요.','한 판 더 하기'))mutate('restart');},
   leave:async()=>{if(await confirmBox('방에서 나갈까요?','다시 들어오려면 초대 코드가 필요해요.','나가기','pink'))mutate('leave');},
   kick:async b=>{if(await confirmBox(esc(who(b.dataset.id))+'님을 내보낼까요?','초대 코드로 다시 들어올 수는 있어요.','내보내기','pink'))mutate('kick',{target:b.dataset.id});},
-  swap:async()=>{if(await confirmBox('다른 미션으로 바꿀까요?','이번 라운드에 한 번만 바꿀 수 있고, 되돌릴 수 없어요.','바꾸기')&&await mutate('swap'))say('새 미션이 도착했어요. 봉투를 눌러 보세요.');},
+  swap:async()=>{if(await confirmBox('다른 미션으로 바꿀까요?','한 번만 바꿀 수 있고, 되돌릴 수 없어요.','바꾸기')&&await mutate('swap'))say('새 미션이 도착했어요. 봉투를 눌러 보세요.');},
   done:async()=>{if(await confirmBox('미션 성공했나요?','성공을 선언하면 더 이상 지목당하지 않아요. 진짜인지는 마지막에 친구들이 판정해요.','성공 선언하기'))mutate('done',{value:true});},
   late:()=>mutate('done',{value:true}),
   stop:async()=>{if(await confirmBox('게임을 그만할까요?','과반수가 동의하면 바로 끝나고 미션이 공개돼요.','동의하기'))mutate('stop',{value:true});},
