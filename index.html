@@ -467,6 +467,7 @@ function ended(s){
     (hist?'<ul class="hist">'+hist+'</ul>':'')+(p.done&&!p.caught?'<p class="hist">인정 '+p.pass+'표, 실패 '+p.fail+'표</p>':'')+
     (p.caught?'':p.id===s.me?(p.done?'':'<div class="pair">'+btn('사실 성공했어요','late',' ')+'</div>'):p.done?'<div class="pair"><button type="button" data-act="vote" data-id="'+p.id+'" data-v="pass" aria-pressed="'+(p.myVote==='pass')+'">인정</button><button type="button" data-act="vote" data-id="'+p.id+'" data-v="fail" aria-pressed="'+(p.myVote==='fail')+'">실패</button></div>':'')+'</article>';
   };
+  const why=p=>{if(p.place==null)return '';const w=[];if(p.place)w.push('성공 '+p.place+'등 +'+(p.gain-p.hits));if(p.hits)w.push('지목 '+(p.hits>1?p.hits+'번 ':'')+'+'+p.hits);return '<small>'+(w.join(' · ')||'점수 없음')+'</small>';};
   const open=s.players.some(p=>p.verdict==='pending'), list=s.players.slice().sort((a,b)=>b.gain-a.gain);
   const hi=Math.max(...list.map(p=>p.gain)), lo=Math.min(...list.map(p=>p.gain)), tie=hi===lo;
   const names=g=>list.filter(p=>p.gain===g).map(p=>esc(p.name)).join(', '), many=g=>list.filter(p=>p.gain===g).length>1;
@@ -474,8 +475,8 @@ function ended(s){
     '<section class="sheet result"><div class="podium"><div><span>1등</span><b>'+(tie?'없음':names(hi))+'</b><em>'+hi+'점</em></div><div class="lose"><span>꼴찌</span><b>'+(tie?'모두 동점':names(lo))+'</b><em>'+(tie?'가위바위보로 정하세요':many(lo)?'가위바위보로 한 명':lo+'점')+'</em></div></div>'+(s.stake?'<p class="penalty">벌칙 <b>'+esc(s.stake)+'</b></p>':'')+'</section>';
   return '<div class="top"><span>게임 끝</span></div><div class="set intro"><h1>이제 까보자!</h1><p>'+s.threshold+'명 이상 인정하면 성공</p></div>'+
   '<div class="cards">'+s.players.map(card).join('')+'</div>'+result+
-  '<section class="sheet rank grow"><div class="head"><h2>점수</h2><span>성공 3·2·1점, 지목 1점</span></div>'+
-  list.map(p=>'<div class="row"><i>'+(1+list.filter(y=>y.gain>p.gain).length)+'</i><div class="who"><b>'+esc(p.name)+'</b></div><span class="pt">'+p.gain+'점</span></div>').join('')+
+  '<section class="sheet rank grow"><div class="head"><h2>점수</h2></div>'+
+  list.map(p=>'<div class="row"><i>'+(1+list.filter(y=>y.gain>p.gain).length)+'</i><div class="who"><b>'+esc(p.name)+'</b>'+why(p)+'</div><span class="pt">'+p.gain+'점</span></div>').join('')+
   '<div class="finish">'+btn('처음 화면으로','home')+(s.isHost?btn('같은 멤버로 한 판 더','restart','btn line'):'<p class="note">방장이 한 판 더 하면 대기실로 돌아가요.</p>')+'</div><div class="more">'+CODE_LINK()+'</div></section>';
 }
 
