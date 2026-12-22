@@ -1,0 +1,183 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>
+:root{
+  color-scheme:light;
+  --main:#ffd21e;--ink:#1a1210;--sub:#625c59;--line:#ece9e6;--soft:#f5f3f1;--paper:#fff;--point:#c8443a;
+  --ta:#ffd21e;--on-ta:#1a1210;--tb:#c8443a;--on-tb:#fff;
+  --r:14px;--font:Pretendard,sans-serif;
+  --kb:0px;
+}
+*,*:before,*:after{box-sizing:border-box}
+html{touch-action:pan-y;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;background:var(--bg,var(--main));-webkit-text-size-adjust:100%;transition:background .35s}
+body{margin:0;background:var(--bg,var(--main));font-family:var(--font);font-size:16px;line-height:1.5;letter-spacing:-.01em;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:background .35s}
+main{background:var(--paper);width:min(100%,480px);min-height:844px;min-height:844px;margin:0 auto;display:flex;flex-direction:column}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:700;letter-spacing:-.02em}
+button,input{font:inherit;letter-spacing:inherit;color:inherit}
+input{-webkit-user-select:text;user-select:text}
+button,label{touch-action:manipulation}
+:focus,:focus-visible{outline:none}
+@media (hover:hover) and (pointer:fine){:focus-visible{outline:2px solid var(--ink);outline-offset:2px}}
+@media (hover:none){::-webkit-scrollbar{display:none}html{scrollbar-width:none}}
+#app{flex:1;display:flex;flex-direction:column}
+.set{background:var(--main);padding:20px 20px 24px}
+.sheet{background:var(--paper);padding:24px 20px}
+.sheet + .sheet{border-top:8px solid var(--soft)}
+.grow{flex:1}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.head h2{font-size:19px}
+.head span{font-size:14px;font-weight:500;color:var(--sub)}
+.note{font-size:14px;color:var(--sub)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;padding:12px 16px;border:0;border-radius:var(--r);background:var(--ink);color:#fff;font-weight:600;font-size:17px;line-height:1.3;cursor:pointer;transition:transform .12s}
+.btn:active{transform:scale(.98);background:#3d3330}
+.btn.line{background:var(--soft);color:var(--ink)}
+.btn.red{background:var(--point)}
+.btn:disabled{background:var(--line);color:#6d747a;cursor:default;transform:none}
+.btn + .btn{margin-top:8px}
+.mini{border:0;border-radius:10px;background:var(--soft);font-weight:600;font-size:14px;min-height:40px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+.mini:active{background:#e8e4e1}
+.txt{display:block;margin:8px auto 0;border:0;background:none;padding:10px 0;min-height:44px;font-weight:500;font-size:15px;color:var(--sub);cursor:pointer}
+.wait{position:relative;color:transparent!important;pointer-events:none}
+.wait:after{content:'';position:absolute;inset:0;margin:auto;width:20px;height:20px;border:2.5px solid #8d8582;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+
+/* 첫 화면 */
+.top{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 8px 0}
+.back{display:flex;align-items:center;gap:2px;border:0;background:none;font-weight:600;font-size:15px;padding:10px 12px;cursor:pointer;color:inherit;text-decoration:none}
+.back svg{width:20px;height:20px}
+.hero{padding:18px 24px 34px}
+.hero h1{font-size:40px;line-height:1.2;font-weight:800;letter-spacing:-.035em}
+.demo{margin-top:18px;display:flex;align-items:baseline;flex-wrap:wrap;font-size:30px;font-weight:800;letter-spacing:-.03em;min-height:46px}
+.demo .tail{color:var(--point);border-right:3px solid var(--ink);padding-right:2px;animation:caret 1s steps(1) infinite}
+@keyframes caret{50%{border-color:transparent}}
+label.lb{display:block;font-weight:600;font-size:15px;margin-bottom:8px}
+.field{display:block;width:100%;height:54px;border:0;border-radius:var(--r);background:var(--soft);padding:0 16px;font-size:17px;font-weight:500}
+.field::placeholder{color:#958f8c}
+.field.code{font-size:26px;font-weight:800;letter-spacing:.3em;text-align:center}
+.tabs{display:flex;background:var(--soft);border-radius:12px;padding:4px;margin-bottom:22px}
+.tabs button{flex:1;border:0;background:none;border-radius:9px;min-height:42px;font-weight:600;font-size:15px;color:var(--sub);cursor:pointer;transition:background .2s,color .2s}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.gap{height:18px}
+
+/* 대기실 */
+.codebox{text-align:center;padding:10px 0 6px}
+.codebox small{display:block;font-weight:600;font-size:14px}
+.codebox .big{font-size:54px;font-weight:800;letter-spacing:.12em;line-height:1.1;margin:6px 0 10px;padding-left:.12em}
+.share{display:flex;gap:8px;justify-content:center}
+.share .mini{background:rgba(26,18,16,.09)}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.team{border-radius:16px;padding:14px 12px 12px;min-height:150px}
+.team.A{background:#fff4c2}.team.B{background:#fbe3e0}
+.team h3{font-size:16px;display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ta);flex:none}.B .dot,.dot.B{background:var(--tb)}
+.p{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:#fff;border-radius:10px;min-height:42px;padding:8px 12px;margin-top:6px;font-weight:600;font-size:15px;text-align:left;cursor:default;transition:transform .2s}
+.p.can{cursor:pointer}.p.can:active{transform:scale(.97)}
+.p small{font-weight:500;font-size:12px;color:var(--sub)}
+.p.off{opacity:.45}
+.tag{display:inline-block;background:var(--soft);border-radius:6px;font-size:12px;font-weight:600;line-height:20px;padding:0 6px;margin-left:4px}
+.opts{display:grid;gap:18px}
+.opt b{display:block;font-size:15px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:0;border-radius:999px;background:var(--soft);min-height:38px;padding:6px 14px;font-weight:600;font-size:14px;cursor:pointer;transition:background .15s,color .15s}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff}
+.chips button:disabled{cursor:default}
+.chips.view button:not([aria-pressed=true]){display:none}
+.foot{position:sticky;bottom:0;background:linear-gradient(transparent,#fff 18px);padding:22px 20px calc(16px + env(safe-area-inset-bottom))}
+
+/* 게임 화면 */
+.play{flex:1;display:flex;flex-direction:column;background:var(--tc);color:var(--on-tc);transition:background .35s;padding-bottom:calc(var(--kb) + 84px)}
+.play.watch{padding-bottom:24px}
+.hud{display:flex;align-items:center;justify-content:space-between;padding:14px 20px 0;gap:10px}
+.hud .who{font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px}
+.hud .score{font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
+.clock{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;background:rgba(0,0,0,.12);border-radius:999px;padding:3px 12px;min-width:66px;text-align:center}
+.clock.hurry{background:var(--ink);color:#fff;animation:pulse .5s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.08)}}
+.turnbar{height:4px;margin:12px 20px 0;border-radius:2px;background:rgba(0,0,0,.12);overflow:hidden}
+.turnbar i{display:block;height:100%;background:currentColor;transform-origin:0 50%}
+.stage{display:flex;flex-direction:column;padding:clamp(18px,6vh,56px) 22px 10px;transition:opacity .2s}
+.stage.pre0{opacity:0}
+.turnof{font-weight:700;font-size:17px;margin-bottom:10px;min-height:26px}
+.turnof.me{font-size:19px}
+.word{font-size:52px;line-height:1.15;font-weight:800;letter-spacing:-.04em;display:flex;flex-wrap:wrap;align-items:baseline;min-height:62px}
+.word .pre{white-space:pre-wrap}
+.word .typed{color:var(--hl);white-space:pre-wrap}
+.word.done .typed{color:var(--on-tc)}.word.done.bad .typed{opacity:.6}
+.word .car{display:inline-block;width:4px;height:.9em;background:currentColor;margin-left:3px;align-self:center;animation:caret 1s steps(1) infinite;border-radius:2px}
+.word.long{font-size:38px}.word.xl{font-size:30px}
+.qbar{height:10px;border-radius:5px;background:rgba(0,0,0,.12);margin-top:22px;overflow:hidden}
+.qbar i{display:block;height:100%;background:var(--ink);border-radius:5px;transform-origin:0 50%}
+.qbar.low i{background:#fff}
+.B .qbar i{background:#fff}.B .qbar.low i{background:var(--ink)}
+.order{display:flex;gap:6px;flex-wrap:wrap;padding:14px 20px 0}
+.order span{border-radius:999px;padding:4px 11px;font-size:13px;font-weight:700;background:rgba(0,0,0,.1);transition:background .2s,color .2s,transform .25s}
+.order span.now{background:var(--ink);color:#fff;transform:scale(1.06)}
+.B .order span.now{background:#fff;color:var(--ink)}
+.order span.next{box-shadow:inset 0 0 0 2px currentColor}
+.order span.off{opacity:.4;text-decoration:line-through}
+.fx{position:absolute;inset:0;pointer-events:none;display:grid;place-items:start center;padding-top:220px;z-index:20}
+.stamp{font-size:64px;font-weight:900;letter-spacing:-.04em;padding:6px 26px;border-radius:22px;transform:rotate(-8deg);animation:stamp .7s cubic-bezier(.2,1.4,.4,1) both}
+.stamp.ok{background:var(--ink);color:#ffd21e}
+.stamp.no{background:#fff;color:var(--point)}
+.stamp small{display:block;font-size:17px;font-weight:700;letter-spacing:0;text-align:center;margin-top:-4px}
+@keyframes stamp{0%{opacity:0;transform:rotate(-8deg) scale(1.8)}25%{opacity:1;transform:rotate(-8deg) scale(1)}75%{opacity:1}100%{opacity:0;transform:rotate(-8deg) scale(.96)}}
+.shake{animation:shake .38s}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.pop{animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(1.5)}}
+.count{font-size:120px;font-weight:900;letter-spacing:-.05em;line-height:1;text-align:center;animation:cnt 1s ease-out both}
+@keyframes cnt{0%{opacity:0;transform:scale(1.6)}20%{opacity:1;transform:scale(1)}85%{opacity:1}100%{opacity:.0;transform:scale(.9)}}
+.ready{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:24px}
+.ready h1{font-size:40px;line-height:1.2;font-weight:800}
+.ready p{margin-top:10px;font-weight:600;font-size:16px}
+.ready .list{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:22px 0 26px}
+.ready .list span{background:rgba(0,0,0,.1);border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px;transition:background .2s}
+.ready .list span.ok{background:var(--ink);color:#fff}
+.B .ready .list span.ok{background:#fff;color:var(--ink)}
+.ready .btn{max-width:360px;margin:0 auto}
+.B .ready .btn{background:#fff;color:var(--ink)}
+
+/* 입력창 */
+#bar{position:absolute;left:0;right:0;bottom:var(--kb);z-index:10;display:none;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--tc);transition:background .35s}
+#bar.show{display:block}
+#bar form{display:flex;gap:8px;width:min(100%,452px);margin:0 auto}
+#ans{flex:1;min-width:0;height:56px;border:0;border-radius:16px;background:#fff;padding:0 18px;font-size:20px;font-weight:700;color:var(--ink);box-shadow:0 0 0 3px transparent;transition:box-shadow .2s}
+#ans::placeholder{color:#9a9491;font-weight:600}
+#bar.mine #ans{box-shadow:0 0 0 3px var(--ink)}
+.B#bar.mine #ans{box-shadow:0 0 0 3px #fff}
+#bar button{flex:none;height:56px;border:0;border-radius:16px;background:var(--ink);color:#fff;font-weight:700;font-size:16px;padding:0 18px;cursor:pointer}
+#bar:not(.mine) button{opacity:.35}
+
+/* 결과 */
+.res{padding:26px 20px 8px}
+.res h1{font-size:34px;line-height:1.25;font-weight:800}
+.res p{margin-top:6px;font-weight:600}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.vs div{border-radius:16px;padding:14px 16px}
+.vs .A{background:var(--ta);color:var(--on-ta);box-shadow:inset 0 0 0 2px rgba(26,18,16,.12)}.vs .B{background:var(--tb);color:var(--on-tb)}
+.vs b{display:block;font-size:15px}.vs strong{display:block;font-size:40px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.vs .lead{box-shadow:inset 0 0 0 3px var(--ink)}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.hist li:last-child{border:0}
+.hist i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px}
+.hist i.o{background:var(--ink);color:#ffd21e}.hist i.x{background:#fbe3e0;color:var(--point)}
+.hist .w{flex:1;min-width:0}.hist .w b{font-size:16px}.hist .w b span{color:var(--point)}
+.hist .w small{display:block;font-size:13px;color:var(--sub)}
+.hist em{font-style:normal;font-size:13px;color:var(--sub);flex:none}
+.mvp{margin-top:16px;background:var(--soft);border-radius:14px;padding:12px 16px;font-weight:600}
+#toast{position:absolute;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-140%);background:var(--ink);color:#fff;font-weight:600;font-size:15px;padding:12px 18px;border-radius:14px;z-index:30;transition:transform .3s cubic-bezier(.2,1.2,.4,1);max-width:calc(100% - 32px);text-align:center}
+#toast.on{transform:translate(-50%,0)}
+.offline{position:absolute;left:0;right:0;top:0;z-index:25;background:var(--point);color:#fff;text-align:center;font-weight:600;font-size:14px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px}
+.enter{animation:enter .32s cubic-bezier(.2,.9,.3,1) both}
+@keyframes enter{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+}
+
+html,body{background:#e9e6e3!important}
+body{display:flex;flex-wrap:wrap;gap:40px;padding:40px;width:2400px}
+.frame{position:relative;width:390px;height:844px;overflow:hidden;background:var(--bg);flex:none}
+.frame main{width:390px;min-height:844px;height:844px;overflow:hidden}
+*,*:before,*:after{animation:none!important;transition:none!important}
+#bar{display:none}#bar.show{display:block}
+.kbd{position:absolute;left:0;right:0;bottom:0;height:291px;background:#d1d3d9;display:grid;place-items:center;color:#8a8d94;font:600 15px Pretendard,sans-serif}
+.word .car{display:none}
+</style></head><body><div class="frame" data-name="R1 이어 말하기 첫 화면" style="--bg: #ffd21e; --kb: 0px;"><main id="app"><div class="set" style="padding:0"><div class="top"><a class="back" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>게임 고르기</a></div><div class="hero"><h1>이어 말하기</h1><p style="margin-top:8px;font-weight:500">앞부분이 뜨면, 뒷부분을 바로!</p><div class="demo" aria-hidden="true"><span class="pre">원더</span><span class="tail">걸스</span></div></div></div><form class="sheet grow enter" id="entry"><div class="tabs" role="group"><button type="button" data-tab="make" aria-pressed="true">방 만들기</button><button type="button" data-tab="join" aria-pressed="false">코드로 입장</button></div><label class="lb" for="name">닉네임</label><input class="field" id="name" maxlength="8" placeholder="닉네임 입력" value="" autocomplete="nickname"><div class="gap"></div><button class="btn" type="submit">방 만들기</button></form></main></div><div class="frame" data-name="R2 대기실 (방장)" style="--bg: #ffd21e; --kb: 0px;"><main id="app"><div class="set" style="padding-top:0"><div class="top" style="padding-left:0"><button class="back" data-act="leave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>나가기</button></div><div class="codebox"><small>초대 코드</small><div class="big">5318</div><div class="share"><button type="button" class="mini" data-act="share">초대 링크 보내기</button></div></div></div><section class="sheet"><div class="head"><h2>팀</h2><span>이름을 누르면 팀이 바뀌어요</span></div><div class="teams"><div class="team A"><h3><i class="dot"></i>노랑팀 2</h3><button type="button" class="p can" data-act="move" data-id="dmwde0oh"><span>은우<span class="tag">나</span></span><small>방장</small></button><button type="button" class="p can" data-act="move" data-id="yscp2ock"><span>현수</span></button></div><div class="team B"><h3><i class="dot"></i>빨강팀 2</h3><button type="button" class="p can" data-act="move" data-id="fwwj82yh"><span>민지</span></button><button type="button" class="p can" data-act="move" data-id="ett7n78c"><span>도윤</span></button></div></div><button type="button" class="txt" data-act="shuffle">팀 랜덤으로 섞기</button></section><section class="sheet grow"><div class="head"><h2>설정</h2></div><div class="opts"><div class="opt"><b>주제</b><div class="chips"><button type="button" data-act="opt" data-k="topic" data-v="섞어서" aria-pressed="true">섞어서</button><button type="button" data-act="opt" data-k="topic" data-v="영화" aria-pressed="false">영화</button><button type="button" data-act="opt" data-k="topic" data-v="드라마·예능" aria-pressed="false">드라마·예능</button><button type="button" data-act="opt" data-k="topic" data-v="노래" aria-pressed="false">노래</button><button type="button" data-act="opt" data-k="topic" data-v="아이돌·가수" aria-pressed="false">아이돌·가수</button><button type="button" data-act="opt" data-k="topic" data-v="과자·브랜드" aria-pressed="false">과자·브랜드</button><button type="button" data-act="opt" data-k="topic" data-v="속담" aria-pressed="false">속담</button><button type="button" data-act="opt" data-k="topic" data-v="음식" aria-pressed="false">음식</button></div></div><div class="opt"><b>한 문제 제한 시간</b><div class="chips"><button type="button" data-act="opt" data-k="qSec" data-v="5" aria-pressed="true">5초</button><button type="button" data-act="opt" data-k="qSec" data-v="7" aria-pressed="false">7초</button><button type="button" data-act="opt" data-k="qSec" data-v="10" aria-pressed="false">10초</button></div></div><div class="opt"><b>팀마다 주어지는 시간</b><div class="chips"><button type="button" data-act="opt" data-k="turnSec" data-v="45" aria-pressed="false">45초</button><button type="button" data-act="opt" data-k="turnSec" data-v="60" aria-pressed="true">60초</button><button type="button" data-act="opt" data-k="turnSec" data-v="90" aria-pressed="false">90초</button></div></div><div class="opt"><b>라운드</b><div class="chips"><button type="button" data-act="opt" data-k="rounds" data-v="1" aria-pressed="false">1판</button><button type="button" data-act="opt" data-k="rounds" data-v="2" aria-pressed="false">2판</button><button type="button" data-act="opt" data-k="rounds" data-v="3" aria-pressed="true">3판</button><button type="button" data-act="opt" data-k="rounds" data-v="5" aria-pressed="false">5판</button></div></div></div></section><div class="foot"><button class="btn" data-act="start">게임 시작</button></div></main></div><div class="frame" data-name="R3 대기실 (참가자)" style="--bg: #ffd21e; --kb: 0px;"><main id="app"><div class="set" style="padding-top:0"><div class="top" style="padding-left:0"><button class="back" data-act="leave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>나가기</button></div><div class="codebox"><small>초대 코드</small><div class="big">5318</div><div class="share"><button type="button" class="mini" data-act="share">초대 링크 보내기</button></div></div></div><section class="sheet"><div class="head"><h2>팀</h2><span>방장이 팀을 정해요</span></div><div class="teams"><div class="team A"><h3><i class="dot"></i>노랑팀 2</h3><button type="button" class="p" data-act="move" data-id="dmwde0oh" tabindex="-1"><span>은우</span><small>방장</small></button><button type="button" class="p" data-act="move" data-id="yscp2ock" tabindex="-1"><span>현수</span></button></div><div class="team B"><h3><i class="dot"></i>빨강팀 2</h3><button type="button" class="p" data-act="move" data-id="fwwj82yh" tabindex="-1"><span>민지<span class="tag">나</span></span></button><button type="button" class="p" data-act="move" data-id="ett7n78c" tabindex="-1"><span>도윤</span></button></div></div></section><section class="sheet grow"><div class="head"><h2>설정</h2></div><div class="opts"><div class="opt"><b>주제</b><div class="chips view"><button type="button" data-act="opt" data-k="topic" data-v="섞어서" aria-pressed="true" disabled="">섞어서</button><button type="button" data-act="opt" data-k="topic" data-v="영화" aria-pressed="false" disabled="">영화</button><button type="button" data-act="opt" data-k="topic" data-v="드라마·예능" aria-pressed="false" disabled="">드라마·예능</button><button type="button" data-act="opt" data-k="topic" data-v="노래" aria-pressed="false" disabled="">노래</button><button type="button" data-act="opt" data-k="topic" data-v="아이돌·가수" aria-pressed="false" disabled="">아이돌·가수</button><button type="button" data-act="opt" data-k="topic" data-v="과자·브랜드" aria-pressed="false" disabled="">과자·브랜드</button><button type="button" data-act="opt" data-k="topic" data-v="속담" aria-pressed="false" disabled="">속담</button><button type="button" data-act="opt" data-k="topic" data-v="음식" aria-pressed="false" disabled="">음식</button></div></div><div class="opt"><b>한 문제 제한 시간</b><div class="chips view"><button type="button" data-act="opt" data-k="qSec" data-v="5" aria-pressed="true" disabled="">5초</button><button type="button" data-act="opt" data-k="qSec" data-v="7" aria-pressed="false" disabled="">7초</button><button type="button" data-act="opt" data-k="qSec" data-v="10" aria-pressed="false" disabled="">10초</button></div></div><div class="opt"><b>팀마다 주어지는 시간</b><div class="chips view"><button type="button" data-act="opt" data-k="turnSec" data-v="45" aria-pressed="false" disabled="">45초</button><button type="button" data-act="opt" data-k="turnSec" data-v="60" aria-pressed="true" disabled="">60초</button><button type="button" data-act="opt" data-k="turnSec" data-v="90" aria-pressed="false" disabled="">90초</button></div></div><div class="opt"><b>라운드</b><div class="chips view"><button type="button" data-act="opt" data-k="rounds" data-v="1" aria-pressed="false" disabled="">1판</button><button type="button" data-act="opt" data-k="rounds" data-v="2" aria-pressed="false" disabled="">2판</button><button type="button" data-act="opt" data-k="rounds" data-v="3" aria-pressed="true" disabled="">3판</button><button type="button" data-act="opt" data-k="rounds" data-v="5" aria-pressed="false" disabled="">5판</button></div></div></div></section><div class="foot"><p class="note" style="text-align:center">방장이 시작하면 바로 시작돼요.</p></div></main></div><div class="frame" data-name="R4 준비 (우리 팀)" style="--bg: #ffd21e; --kb: 0px;"><main id="app"><div class="play A watch" style="--tc:var(--ta);--on-tc:var(--on-ta)"><div class="hud"><span class="who">1라운드 · 노랑팀 차례</span><span class="score">노랑팀 0 : 0 빨강팀</span></div><div class="ready enter"><h1>우리 팀 차례!</h1><p>준비되면 아래 버튼을 눌러요. 키보드가 올라와요.</p><div class="list"><span class="">은우</span><span class="ok">현수 준비</span></div><button class="btn" data-act="ready">준비 완료</button><button class="txt" data-act="force" style="color:inherit">기다리지 않고 시작하기</button></div></div></main></div><div class="frame" data-name="R5 준비 (구경하는 팀)" style="--bg: #ffd21e; --kb: 0px;"><main id="app"><div class="play A watch" style="--tc:var(--ta);--on-tc:var(--on-ta)"><div class="hud"><span class="who">1라운드 · 노랑팀 차례</span><span class="score">노랑팀 0 : 0 빨강팀</span></div><div class="ready enter"><h1>노랑팀 차례</h1><p>다 같이 구경해요. 곧 시작해요.</p><div class="list"><span class="">은우</span><span class="ok">현수 준비</span></div></div></div></main></div><div class="frame" data-name="R6 카운트다운" style="--bg: #ffd21e; --kb: 291px;"><main id="app"><div class="play A" style="--tc:var(--ta);--on-tc:var(--on-ta);--hl:var(--point)"><div class="hud"><span class="who"><span id="tname">노랑팀</span></span><span class="clock" id="clock">0:45</span><span class="score" id="got">0개</span></div><div class="turnbar"><i id="tbar" style="transform: scaleX(1);"></i></div><div class="order" id="order"><span class="now">은우</span><span class="next">현수</span></div><div class="stage pre0" id="stage"><div class="turnof me" id="turnof"></div><div class="word" id="word"><span class="pre" id="pre"></span><span class="typed" id="typed"></span></div><div class="qbar" id="qbarw"><i id="qbar" style="transform: scaleX(1);"></i></div></div></div></main><div id="bar" class="show A" style="--tc: #ffd21e;"><form id="ansform" autocomplete="off"><input id="ans" type="text" enterkeyhint="send" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="40" aria-label="뒷부분 입력" placeholder="뒷부분 입력" value=""><button type="submit">입력</button></form></div><div class="fx"><div class="count" style="color:#1a1210">2</div></div><div class="kbd">키보드</div></div><div class="frame" data-name="R7 내 차례 (입력 중)" style="--bg: #ffd21e; --kb: 291px;"><main id="app"><div class="play A" style="--tc:var(--ta);--on-tc:var(--on-ta);--hl:var(--point)"><div class="hud"><span class="who"><span id="tname">노랑팀</span></span><span class="clock" id="clock">0:45</span><span class="score" id="got">0개</span></div><div class="turnbar"><i id="tbar" style="transform: scaleX(0.980911);"></i></div><div class="order" id="order"><span class="now">은우</span><span class="next">현수</span></div><div class="stage" id="stage"><div class="turnof me" id="turnof">내 차례! 뒷부분을 쳐요</div><div class="word" id="word"><span class="pre" id="pre">포카리</span><span class="typed" id="typed">스웨</span><i class="car"></i></div><div class="qbar" id="qbarw"><i id="qbar" style="transform: scaleX(0.8282);"></i></div></div></div></main><div id="bar" class="show A mine" style="--tc: #ffd21e;"><form id="ansform" autocomplete="off"><input id="ans" type="text" enterkeyhint="send" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="40" aria-label="뒷부분 입력" placeholder="뒷부분 입력" value="스웨"><button type="submit">입력</button></form></div><div class="kbd">키보드</div></div><div class="frame" data-name="R8 팀원 화면 (실시간으로 보임)" style="--bg: #ffd21e; --kb: 291px;"><main id="app"><div class="play A" style="--tc:var(--ta);--on-tc:var(--on-ta);--hl:var(--point)"><div class="hud"><span class="who"><span id="tname">노랑팀</span></span><span class="clock" id="clock">0:44</span><span class="score" id="got">0개</span></div><div class="turnbar"><i id="tbar" style="transform: scaleX(0.976622);"></i></div><div class="order" id="order"><span class="now">은우</span><span class="next">현수</span></div><div class="stage" id="stage"><div class="turnof" id="turnof">은우 차례</div><div class="word" id="word"><span class="pre" id="pre">포카리</span><span class="typed" id="typed">스웨</span><i class="car"></i></div><div class="qbar" id="qbarw"><i id="qbar" style="transform: scaleX(0.7896);"></i></div></div></div></main><div id="bar" class="show A" style="--tc: #ffd21e;"><form id="ansform" autocomplete="off"><input id="ans" type="text" enterkeyhint="send" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="40" aria-label="뒷부분 입력" placeholder="은우 차례예요" value=""><button type="submit">입력</button></form></div><div class="kbd">키보드</div></div><div class="frame" data-name="R9 상대 팀 화면 (구경)" style="--bg: #ffd21e; --kb: 0px;"><main id="app"><div class="play A watch" style="--tc:var(--ta);--on-tc:var(--on-ta);--hl:var(--point)"><div class="hud"><span class="who"><span id="tname">노랑팀</span></span><span class="clock" id="clock">0:44</span><span class="score" id="got">0개</span></div><div class="turnbar"><i id="tbar" style="transform: scaleX(0.9718);"></i></div><div class="order" id="order"><span class="now">은우</span><span class="next">현수</span></div><div class="stage" id="stage"><div class="turnof" id="turnof">은우 차례</div><div class="word" id="word"><span class="pre" id="pre">포카리</span><span class="typed" id="typed">스웨</span><i class="car"></i></div><div class="qbar" id="qbarw"><i id="qbar" style="transform: scaleX(0.7462);"></i></div></div></div></main></div><div class="frame" data-name="R10 정답!" style="--bg: #ffd21e; --kb: 291px;"><main id="app"><div class="play A" style="--tc:var(--ta);--on-tc:var(--on-ta);--hl:var(--point)"><div class="hud"><span class="who"><span id="tname">노랑팀</span></span><span class="clock" id="clock">0:44</span><span class="score pop" id="got">1개</span></div><div class="turnbar"><i id="tbar" style="transform: scaleX(0.959489);"></i></div><div class="order" id="order"><span class="next">은우</span><span class="now">현수</span></div><div class="stage" id="stage"><div class="turnof" id="turnof">은우 정답!</div><div class="word done" id="word"><span class="pre" id="pre">포카리</span><span class="typed" id="typed">스웨트</span></div><div class="qbar" id="qbarw"><i id="qbar" style="transform: scaleX(1);"></i></div></div></div></main><div id="bar" class="show A" style="--tc: #ffd21e;"><form id="ansform" autocomplete="off"><input id="ans" type="text" enterkeyhint="send" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="40" aria-label="뒷부분 입력" placeholder="현수 차례예요" value=""><button type="submit">입력</button></form></div><div class="fx"><div class="stamp ok">정답!</div></div><div class="kbd">키보드</div></div><div class="frame" data-name="R11 땡!" style="--bg: #ffd21e; --kb: 291px;"><main id="app"><div class="play A" style="--tc:var(--ta);--on-tc:var(--on-ta);--hl:var(--point)"><div class="hud"><span class="who"><span id="tname">노랑팀</span></span><span class="clock" id="clock">0:42</span><span class="score pop" id="got">1개</span></div><div class="turnbar"><i id="tbar" style="transform: scaleX(0.933244);"></i></div><div class="order" id="order"><span class="now">은우</span><span class="next">현수</span></div><div class="stage shake" id="stage"><div class="turnof" id="turnof">현수 땡!</div><div class="word done bad" id="word"><span class="pre" id="pre">복면</span><span class="typed" id="typed">가왕</span></div><div class="qbar" id="qbarw"><i id="qbar" style="transform: scaleX(1);"></i></div></div></div></main><div id="bar" class="show A" style="--tc: #ffd21e;"><form id="ansform" autocomplete="off"><input id="ans" type="text" enterkeyhint="send" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="40" aria-label="뒷부분 입력" placeholder="은우 차례예요" value=""><button type="submit">입력</button></form></div><div class="fx"><div class="stamp no">땡!<small>정답은 가왕</small></div></div><div class="kbd">키보드</div></div><div class="frame" data-name="R12 턴 결과" style="--bg: #ffd21e; --kb: 0px;"><main id="app"><div class="set res enter"><p>1라운드 · 노랑팀</p><h1>1개 맞혔어요!</h1><div class="vs"><div class="A lead"><b>노랑팀</b><strong>1</strong></div><div class="B"><b>빨강팀</b><strong>0</strong></div></div></div><section class="sheet grow"><div class="head"><h2>방금 나온 문제</h2><span>9문제</span></div><ul class="hist"><li><i class="o">O</i><div class="w"><b>포카리<span>스웨트</span></b><small>은우</small></div></li><li><i class="x">X</i><div class="w"><b>복면<span>가왕</span></b><small>현수 · "모름"</small></div></li><li><i class="x">X</i><div class="w"><b>별에서 온<span>그대</span></b><small>은우 · 시간 초과</small></div></li><li><i class="x">X</i><div class="w"><b>에스<span>파</span></b><small>현수 · 시간 초과</small></div></li><li><i class="x">X</i><div class="w"><b>시작이<span>반이다</span></b><small>은우 · 시간 초과</small></div></li><li><i class="x">X</i><div class="w"><b>쥬라기<span>공원</span></b><small>현수 · 시간 초과</small></div></li><li><i class="x">X</i><div class="w"><b>고래<span>밥</span></b><small>은우 · 시간 초과</small></div></li><li><i class="x">X</i><div class="w"><b>사랑의<span>불시착</span></b><small>현수 · 시간 초과</small></div></li><li><i class="x">X</i><div class="w"><b>아무<span>노래</span></b><small>은우 · 시간 초과</small></div></li></ul></section><div class="foot"><button class="btn" data-act="next">빨강팀 차례로</button></div></main></div><div class="frame" data-name="R13 빨강팀 내 차례" style="--bg: #c8443a; --kb: 291px;"><main id="app"><div class="play B" style="--tc:var(--tb);--on-tc:var(--on-tb);--hl:var(--ink)"><div class="hud"><span class="who"><span id="tname">빨강팀</span></span><span class="clock" id="clock">0:45</span><span class="score" id="got">0개</span></div><div class="turnbar"><i id="tbar" style="transform: scaleX(0.989578);"></i></div><div class="order" id="order"><span class="now">민지</span><span class="next">도윤</span></div><div class="stage" id="stage"><div class="turnof me" id="turnof">내 차례! 뒷부분을 쳐요</div><div class="word" id="word"><span class="pre" id="pre">나 혼자</span><span class="typed" id="typed">산다</span><i class="car"></i></div><div class="qbar" id="qbarw"><i id="qbar" style="transform: scaleX(0.9062);"></i></div></div></div></main><div id="bar" class="show B mine" style="--tc: #c8443a;"><form id="ansform" autocomplete="off"><input id="ans" type="text" enterkeyhint="send" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="40" aria-label="뒷부분 입력" placeholder="뒷부분 입력" value="산다"><button type="submit">입력</button></form></div><div class="kbd">키보드</div></div><div class="frame" data-name="R14 최종 결과" style="--bg: #ffd21e; --kb: 0px;"><main id="app"><div class="set res enter" style="background:#ffd21e;color:#1a1210"><p>최종 결과</p><h1>무승부!</h1><div class="vs"><div class="A"><b>노랑팀</b><strong>1</strong></div><div class="B" style="box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)"><b>빨강팀</b><strong>1</strong></div></div></div><section class="sheet grow"><div class="head"><h2>라운드별</h2></div><ul class="hist"><li><div class="w"><b>1라운드</b></div><em>노랑팀 1 : 1 빨강팀</em></li></ul><div class="mvp">제일 많이 맞힌 사람: 은우, 민지 (1개)</div></section><div class="foot"><button class="btn" data-act="again">같은 멤버로 한 판 더</button><button class="btn line" data-act="leave">처음 화면으로</button></div></main></div></body></html>

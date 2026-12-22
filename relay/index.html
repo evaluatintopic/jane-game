@@ -115,6 +115,7 @@ label.lb{display:block;font-weight:600;font-size:15px;margin-bottom:8px}
 .word{font-size:52px;line-height:1.15;font-weight:800;letter-spacing:-.04em;display:flex;flex-wrap:wrap;align-items:baseline;min-height:62px}
 .word .pre{white-space:pre-wrap}
 .word .typed{color:var(--hl);white-space:pre-wrap}
+.word.done .typed{color:var(--on-tc)}.word.done.bad .typed{opacity:.6}
 .word .car{display:inline-block;width:4px;height:.9em;background:currentColor;margin-left:3px;align-self:center;animation:caret 1s steps(1) infinite;border-radius:2px}
 .word.long{font-size:38px}.word.xl{font-size:30px}
 .qbar{height:10px;border-radius:5px;background:rgba(0,0,0,.12);margin-top:22px;overflow:hidden}
@@ -127,7 +128,7 @@ label.lb{display:block;font-weight:600;font-size:15px;margin-bottom:8px}
 .B .order span.now{background:#fff;color:var(--ink)}
 .order span.next{box-shadow:inset 0 0 0 2px currentColor}
 .order span.off{opacity:.4;text-decoration:line-through}
-.fx{position:fixed;inset:0;pointer-events:none;display:grid;place-items:center;z-index:20}
+.fx{position:fixed;inset:0;pointer-events:none;display:grid;place-items:start center;padding-top:clamp(150px,26vh,240px);z-index:20}
 .stamp{font-size:64px;font-weight:900;letter-spacing:-.04em;padding:6px 26px;border-radius:22px;transform:rotate(-8deg);animation:stamp .7s cubic-bezier(.2,1.4,.4,1) both}
 .stamp.ok{background:var(--ink);color:#ffd21e}
 .stamp.no{background:#fff;color:var(--point)}
@@ -397,35 +398,32 @@ function turnScr(){
   const n=q?q.n:0,idx=mem.indexOf(q&&q.who);
   const nx=nextOn(P(),mem,idx);$('order').innerHTML=mem.map((id,i)=>'<span class="'+(id===(q&&q.who)?'now':(mem.length>1&&i===nx&&nx!==idx?'next':''))+(P()[id]&&P()[id].on?'':' off')+'">'+esc(nm(id))+'</span>').join('');
   $('got').textContent=(tn.got||0)+'개';
-  if(q&&(!lastQ||lastQ.n!==q.n)){ // 새 문제
-    const w=BANK[q.idx];$('pre').textContent=w?w.pre:'';$('typed').textContent='';
-    const word=$('word');word.classList.toggle('long',(w.pre.length)>6);word.classList.toggle('xl',w.pre.length>10);
-    if(lastQ)$('got').classList.remove('pop');
-    if(mine&&q.who===me.pid){ans.value='';}
-  }
+  const L=tn.last, fb=!!(L&&q&&L.n===q.n-1&&now()<q.at);
+  if(q&&(!lastQ||lastQ.n!==q.n)){if(mine&&q.who===me.pid)ans.value='';}
   lastQ=q;
-  const ty=room.typing||{};const showTyped=q&&ty.n===q.n?ty.text:'';
-  if(!(q&&q.res)){$('typed').textContent=myTurn?ans.value:showTyped;}
-  // 커서
-  let car=$('word').querySelector('.car');if(q&&!q.res&&now()>=q.at){if(!car){car=document.createElement('i');car.className='car';$('word').appendChild(car);}}else if(car)car.remove();
-  $('turnof').className='turnof'+(myTurn?' me':'');
-  $('turnof').textContent=q?(now()<tn.startAt?'':(myTurn?'내 차례! 뒷부분을 쳐요':nm(q.who)+' 차례')):'';
-  // 결과 연출
-  const rk=q&&q.res?q.n+':'+q.res.ok:'';
-  if(rk&&rk!==lastRes){lastRes=rk;const w=BANK[q.idx];
-    $('typed').textContent=q.res.ok?(q.res.typed.replace(/^\s+/,'')||w.ans):w.ans;
-    if(q.res.ok){fx('<div class="stamp ok">정답!</div>');SFX.ok();buzz(30);const gEl=$('got');gEl.classList.remove('pop');void gEl.offsetWidth;gEl.classList.add('pop');}
-    else{fx('<div class="stamp no">땡!<small>'+(q.res.by==='time'?'시간 초과':'정답은 '+esc(w.ans))+'</small></div>');SFX.no();buzz([60,40,60]);const st=$('stage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');}
-  }
+  const wq=fb?BANK[L.idx]:q?BANK[q.idx]:null;
+  if(wq){$('pre').textContent=wq.pre;const word=$('word');word.classList.toggle('long',wq.pre.length>6);word.classList.toggle('xl',wq.pre.length>10);
+    word.classList.toggle('done',fb);word.classList.toggle('bad',fb&&!L.ok);}
+  if(fb){const t2=String(L.typed||'').trim(),pn=norm(wq.pre);let shown=wq.ans;if(L.ok&&t2){shown=norm(t2).startsWith(pn)&&t2.length>wq.pre.length?t2.slice(wq.pre.length).trim():t2;}$('typed').textContent=shown;}
+  else{const ty=room.typing||{};$('typed').textContent=q?(myTurn?ans.value:(ty.n===q.n?ty.text:'')):'';}
+  let car=$('word').querySelector('.car');if(q&&!fb&&now()>=q.at){if(!car){car=document.createElement('i');car.className='car';$('word').appendChild(car);}}else if(car)car.remove();
+  $('turnof').className='turnof'+(myTurn&&!fb?' me':'');
+  $('turnof').textContent=q?(now()<tn.startAt?'':fb?(L.ok?nm(L.who)+' 정답!':nm(L.who)+' 땡!'):(myTurn?'내 차례! 뒷부분을 쳐요':nm(q.who)+' 차례')):'';
+  // 결과 연출 (방금 끝난 문제)
+  const rk=L?L.n+':'+L.ok:'';
+  if(rk&&rk!==lastRes){const fresh=lastRes!==''||fb;lastRes=rk;
+    if(fresh&&fb){if(L.ok){fx('<div class="stamp ok">정답!</div>');SFX.ok();buzz(30);const gEl=$('got');gEl.classList.remove('pop');void gEl.offsetWidth;gEl.classList.add('pop');}
+      else{fx('<div class="stamp no">땡!<small>'+(L.by==='time'?'시간 초과':'정답은 '+esc(BANK[L.idx].ans))+'</small></div>');SFX.no();buzz([60,40,60]);const st=$('stage');st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');}}}
+  shownFb=fb;
   // 입력창
-  if(mine){bar.className='show '+t+(myTurn&&!(q&&q.res)&&now()>=tn.startAt?' mine':'');bar.style.setProperty('--tc',t==='A'?'#ffd21e':'#c8443a');
+  if(mine){bar.className='show '+t+(myTurn&&!fb&&now()>=tn.startAt?' mine':'');bar.style.setProperty('--tc',t==='A'?'#ffd21e':'#c8443a');
     ans.placeholder=myTurn?'뒷부분 입력':(q?nm(q.who)+' 차례예요':'');}
   else bar.className='';
 }
 function fx(html){const d=document.createElement('div');d.className='fx';d.innerHTML=html;document.body.appendChild(d);setTimeout(()=>d.remove(),900);}
 
 // 시계 (매 프레임)
-let raf=0,lastSec=-1,cntShown=-1;
+let raf=0,lastSec=-1,cntShown=-1,shownFb=false;
 function frame(){
   raf=requestAnimationFrame(frame);
   if(!room||room.phase!=='turn'||!$('clock'))return;
@@ -437,6 +435,7 @@ function frame(){
   const left=Math.max(0,tn.endsAt-t);$('clock').textContent=fmt(left);$('clock').classList.toggle('hurry',left<10000);
   $('tbar').style.transform='scaleX('+(left/(tn.endsAt-tn.startAt))+')';
   const s=Math.ceil(left/1000);if(s!==lastSec){if(s<=5&&s>0&&lastSec!==-1)SFX.tick();lastSec=s;}
+  if(shownFb&&q&&t>=q.at)render();
   if(q){const span=q.dl-q.at,ql=q.res?0:Math.max(0,Math.min(1,(q.dl-t)/span));$('qbar').style.transform='scaleX('+(t<q.at?1:ql)+')';$('qbarw').classList.toggle('low',ql<.34&&!q.res);
     if(!q.res&&q.who===me.pid&&t>q.dl+60)resolve(q.n,false,ans.value,'time');}
   if(left<=0&&amHost())endTurn();
@@ -471,6 +470,7 @@ async function resolve(n,ok,typed,by){
     const used={};Object.values(room.game.used||{}).forEach(()=>{});Object.keys(room.game.used||{}).forEach(k=>used[k]=1);Object.values(tn.hist).forEach(h=>used[h.idx]=1);
     const mem=room.game.order[tn.team]||[];const idx=pick(used,room.settings.topic);const at=t+FEED;
     tn.k=nextOn(room.players,mem,tn.k||0);
+    tn.last={n,idx:q.idx,who:q.who,ok:!!ok,typed:q.res.typed,by};
     tn.q={n:n+1,idx,who:mem[tn.k%mem.length],at,dl:at+room.settings.qSec*1000,res:null};
     return tn;});
 }
