@@ -32,6 +32,7 @@ button,label{touch-action:manipulation}
 :focus,:focus-visible{outline:none}
 @media (hover:hover) and (pointer:fine){:focus-visible{outline:2px solid var(--ink);outline-offset:2px}}
 @media (hover:none){::-webkit-scrollbar{display:none}html{scrollbar-width:none}}
+.topcap{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:inherit;z-index:40;pointer-events:none}
 #app{flex:1;display:flex;flex-direction:column}
 .set{background:var(--main);padding:20px 20px 24px}
 .sheet{background:var(--paper);padding:24px 20px}
@@ -296,6 +297,7 @@ html:active-view-transition-type(back)::view-transition-new(root){animation-name
 </style>
 </head>
 <body>
+<div class="topcap" aria-hidden="true"></div>
 <main id="app"></main>
 <div id="bar"><form id="ansform" autocomplete="off"><input id="ans" type="text" enterkeyhint="send" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="40" aria-label="뒷부분 입력"><button type="submit">입력</button></form></div>
 <dialog id="ask"></dialog>
@@ -564,7 +566,7 @@ function lobby(){
   const chips=(k,vals,fmt)=>'<div class="chips'+(host?'':' view')+'">'+vals.map(v=>'<button type="button" data-act="opt" data-k="'+k+'" data-v="'+v+'" aria-pressed="'+(String(st[k])===String(v))+'"'+(host?'':' disabled')+'>'+fmt(v)+'</button>').join('')+'</div>';
   const can=A.length&&B.length;
   paint('L'+JSON.stringify([room.players,st,host]),
-   '<div class="set" style="padding-top:0"><div class="top" style="padding-left:0"><button class="back" data-act="leave">'+BACK+'나가기</button></div><div class="codebox"><small>초대 코드</small><div class="big">'+esc(me.code)+'</div><div class="share"><button type="button" class="mini" data-act="share">초대 링크 보내기</button></div></div></div>'+
+   '<div class="set gamebar"><button type="button" class="back" data-act="leave">'+BACK+'나가기</button></div><div class="set" style="padding-top:4px"><div class="codebox"><small>초대 코드</small><div class="big">'+esc(me.code)+'</div><div class="share"><button type="button" class="mini" data-act="share">초대 링크 보내기</button></div></div></div>'+
    '<section class="sheet"><div class="head"><h2>팀</h2><span>'+(host?'이름을 누르면 팀이 바뀌어요':'방장이 팀을 정해요')+'</span></div>'+
    '<div class="teams"><div class="team A"><h3><i class="dot"></i>'+TEAM.A+' '+A.length+'</h3>'+A.map(pl).join('')+'</div><div class="team B"><h3><i class="dot"></i>'+TEAM.B+' '+B.length+'</h3>'+B.map(pl).join('')+'</div></div>'+
    (host?'<button type="button" class="txt" data-act="shuffle">팀 랜덤으로 섞기</button>':'')+'</section>'+

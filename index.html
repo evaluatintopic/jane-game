@@ -35,6 +35,7 @@ html.alarmed,html.alarmed body{background:var(--point)}
 html.dim,html.dim body{background:#8a751c}
 body{background:var(--main);margin:0;font-family:var(--font);font-size:16px;line-height:1.5;letter-spacing:-.01em;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
 main{background:var(--paper);background-clip:content-box;padding-top:env(safe-area-inset-top);width:min(100%,480px);min-height:100vh;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column}
+.topcap{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:inherit;z-index:40;pointer-events:none}
 #app{flex:1;display:flex;flex-direction:column}
 h1,h2,h3,p{margin:0}
 h1,h2,h3{font-weight:700;letter-spacing:-.02em}
@@ -340,6 +341,7 @@ html:active-view-transition-type(back)::view-transition-new(root){animation-name
 </style>
 </head>
 <body>
+<div class="topcap" aria-hidden="true"></div>
 <main><div id="app"></div></main>
 <div id="alarm"></div>
 <dialog id="ask"></dialog>
