@@ -472,7 +472,7 @@ function turnScr(){
     ans.placeholder=myTurn?'뒷부분 입력':(q?nm(q.who)+' 차례예요':'');}
   else bar.className='';
 }
-function fx(html){const d=document.createElement('div');d.className='fx';d.innerHTML=html;document.body.appendChild(d);setTimeout(()=>d.remove(),900);}
+function fx(html,cls){const d=document.createElement('div');d.className='fx'+(cls?' '+cls:'');d.innerHTML=html;document.body.appendChild(d);setTimeout(()=>d.remove(),900);}
 
 // 시계 (매 프레임)
 let raf=0,lastSec=-1,cntShown=-1,shownFb=false,myTurnN=-1,myTurnPrev=null;
@@ -480,8 +480,8 @@ function frame(){
   raf=requestAnimationFrame(frame);
   if(!room||room.phase!=='turn'||!$('clock'))return;
   const tn=room.turn,q=tn.q,t=now();
-  if(t<tn.startAt){const c=Math.ceil((tn.startAt-t)/1000);if(c!==cntShown){cntShown=c;$('pre').textContent='';$('typed').textContent='';$('turnof').textContent='';
-      $('stage').classList.add('pre0');fx('<div class="count" style="color:'+(tn.team==='A'?'#1a1210':'#fff')+'">'+c+'</div>');SFX.cnt();}
+  if(t<tn.startAt){const c=Math.min(3,Math.ceil((tn.startAt-t)/1000));if(c!==cntShown){cntShown=c;document.querySelectorAll('.fx.cnt').forEach(e=>e.remove());$('pre').textContent='';$('typed').textContent='';$('turnof').textContent='';
+      $('stage').classList.add('pre0');fx('<div class="count" style="color:'+(tn.team==='A'?'#1a1210':'#fff')+'">'+c+'</div>','cnt');SFX.cnt();}
     $('clock').textContent=fmt(tn.endsAt-tn.startAt);$('tbar').style.transform='scaleX(1)';$('qbar').style.transform='scaleX(1)';return;}
   if(cntShown>0||$('stage').classList.contains('pre0')){cntShown=0;$('stage').classList.remove('pre0');SFX.go();buzz(40);if(q){const w=BANK[q.idx];$('pre').textContent=w.pre;}render();}
   const left=Math.max(0,tn.endsAt-t);$('clock').textContent=fmt(left);$('clock').classList.toggle('hurry',left<10000);
