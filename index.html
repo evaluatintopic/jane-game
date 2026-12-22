@@ -31,12 +31,16 @@
   --font:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
 }
 *,*:before,*:after{box-sizing:border-box}
-html{touch-action:pan-y;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;background:var(--main);-webkit-text-size-adjust:100%}
+html{touch-action:pan-y;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;background:var(--paper);-webkit-text-size-adjust:100%}
+html.introing,html.introing body{background:var(--main)}
 html.alarmed,html.alarmed body{background:var(--point)}
-html.dim,html.dim body{background:#8a751c}
-body{background:var(--main);margin:0;font-family:var(--font);font-size:16px;line-height:1.5;letter-spacing:-.01em;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
-main{background:var(--paper);background-clip:content-box;padding-top:env(safe-area-inset-top);width:min(100%,480px);min-height:100vh;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column}
-.topcap{position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + 6px);background:inherit;z-index:40;pointer-events:none}
+html.dim,html.dim body{background:#8a8b8c}
+body{background:var(--paper);margin:0;font-family:var(--font);font-size:16px;line-height:1.5;letter-spacing:-.01em;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+:root{--top-pad:env(safe-area-inset-top)}
+@media (display-mode:standalone){:root{--top-pad:calc(env(safe-area-inset-top) + 44px)}}
+main{background:var(--paper);padding-top:var(--top-pad);width:min(100%,480px);min-height:100vh;min-height:100dvh;margin:0 auto;display:flex;flex-direction:column}
+.topcap{position:fixed;top:0;left:0;right:0;height:calc(var(--top-pad) + 6px);background:var(--main);z-index:40;pointer-events:none}
+html.alarmed .topcap{background:var(--point)}html.dim .topcap{background:#8a751c}
 #app{flex:1;display:flex;flex-direction:column}
 h1,h2,h3,p{margin:0}
 h1,h2,h3{font-weight:700;letter-spacing:-.02em}
@@ -739,7 +743,7 @@ async function init(){
     session=saved; try{setState(await call('state',session));}
     catch(e){const lost=/참가 정보|방을 찾을|만료/.test(errText(e));session=null;if(lost)forget();home();say(lost?'지난 게임은 끝났어요. 새로 시작해 보세요.':'서버에 연결하지 못했어요. 새로고침해 주세요.',true);}
   }else{home();let seen=false;try{seen=sessionStorage.getItem('intro_seen')==='1';sessionStorage.setItem('intro_seen','1');}catch(e){}
-    if(!seen){const cover=document.createElement('div');cover.id='intro';cover.innerHTML='<div class="sky"></div>';if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)document.body.appendChild(cover);if(document.fonts&&document.fonts.ready)await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,500))]);if(!state&&!busy)intro();cover.remove();}}
+    if(!seen){document.documentElement.classList.add('introing');setTimeout(()=>document.documentElement.classList.remove('introing'),3200);const cover=document.createElement('div');cover.id='intro';cover.innerHTML='<div class="sky"></div>';if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)document.body.appendChild(cover);if(document.fonts&&document.fonts.ready)await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,500))]);if(!state&&!busy)intro();cover.remove();}}
 }
 addEventListener('pagereveal',e=>{try{if(e.viewTransition&&navigation.activation){const f=(navigation.activation.from&&navigation.activation.from.url)||'';if(/\/relay\//.test(f))e.viewTransition.types.add('back');}}catch(x){}});
 init(); setInterval(tick,1000);
