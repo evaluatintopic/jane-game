@@ -56,33 +56,32 @@ button,label{touch-action:manipulation}
 
 /* 첫 화면 */
 .top{display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 8px 0}
-.back{display:flex;align-items:center;gap:2px;border:0;background:none;font-weight:600;font-size:15px;padding:10px 12px;cursor:pointer;color:inherit;text-decoration:none}
+.back{display:inline-flex;align-items:center;gap:2px;border:0;background:none;font-weight:600;font-size:15px;padding:10px 12px;min-height:44px;cursor:pointer;color:inherit;text-decoration:none}
 .back svg{width:20px;height:20px}
-.hero{padding:10px 24px 30px}
-.hero h1{font-size:40px;line-height:1.2;font-weight:800;letter-spacing:-.035em}
+.gamebar{padding:6px 8px 0}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 24px 38px}
+.hero h1{font-size:38px;line-height:1.22;white-space:nowrap;font-weight:800;letter-spacing:-.035em}
+.hero p{margin-top:8px;font-weight:500}
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.mascot{position:relative;flex:none;width:124px;padding:0;border:0;background:none;cursor:pointer;margin-right:-6px}
+.mascot{position:relative;flex:none;width:108px;padding:0;border:0;background:none;cursor:pointer}
 .mascot svg{display:block;width:100%;height:auto;overflow:visible}
 .mascot .eyes{transform-box:fill-box;transform-origin:50% 60%;animation:blink 5s linear 1s infinite}
 .mascot .look{animation:look 5s ease-in-out 1s infinite}
-.mascot .d1,.mascot .d2,.mascot .d3{transform-box:fill-box;transform-origin:50% 50%;animation:dot 1.2s ease-in-out infinite}
-.mascot .d2{animation-delay:.15s}.mascot .d3{animation-delay:.3s}
-@keyframes dot{0%,60%,100%{transform:none}30%{transform:translateY(-9px)}}
 @keyframes blink{0%,30%,34%,80%,84%,100%{transform:none}32%,82%{transform:scaleY(.08)}}
-@keyframes look{0%,38%,100%{transform:none}44%,60%{transform:translateX(-30px)}66%,72%{transform:none}76%,88%{transform:translate(-15px,12px)}}
+@keyframes look{0%,38%,100%{transform:none}44%,60%{transform:translateX(-42px)}66%,72%{transform:none}76%,88%{transform:translate(-21px,16px)}}
 .bubble{position:absolute;right:0;bottom:calc(100% + 6px);background:var(--ink);color:#fff;font-weight:700;font-size:15px;line-height:1.3;padding:7px 12px;border-radius:12px 12px 3px 12px;white-space:nowrap;pointer-events:none;animation:bub .25s cubic-bezier(.2,1.6,.4,1)}
 @keyframes bub{from{transform:scale(.6);opacity:0}}
 .demo{margin-top:18px;display:flex;align-items:baseline;flex-wrap:wrap;font-size:30px;font-weight:800;letter-spacing:-.03em;min-height:46px}
 .demo .tail{color:var(--point);border-right:3px solid var(--ink);padding-right:2px;animation:caret 1s steps(1) infinite}
 @keyframes caret{50%{border-color:transparent}}
 label.lb{display:block;font-weight:600;font-size:15px;margin-bottom:8px}
-.field{display:block;width:100%;height:54px;border:0;border-radius:var(--r);background:var(--soft);padding:0 16px;font-size:17px;font-weight:500}
+.field{display:block;width:100%;height:56px;border:0;border-radius:var(--r);background:var(--soft);padding:0 16px;font-size:17px;font-weight:500}
 .field::placeholder{color:#958f8c}
 .field.code{font-size:26px;font-weight:800;letter-spacing:.3em;text-align:center}
-.tabs{display:flex;background:var(--soft);border-radius:12px;padding:4px;margin-bottom:22px}
-.tabs button{flex:1;border:0;background:none;border-radius:9px;min-height:42px;font-weight:600;font-size:15px;color:var(--sub);cursor:pointer;transition:background .2s,color .2s}
+.tabs{display:flex;background:var(--soft);border-radius:var(--r);padding:4px;margin-bottom:24px}
+.tabs button{flex:1;border:0;background:none;border-radius:10px;min-height:44px;font-weight:600;font-size:15px;color:var(--sub);cursor:pointer;transition:background .2s,color .2s}
 .tabs button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.gap{height:18px}
+.gap{height:24px}
 
 /* 대기실 */
 .codebox{text-align:center;padding:10px 0 6px}
@@ -207,7 +206,7 @@ label.lb{display:block;font-weight:600;font-size:15px;margin-bottom:8px}
 <script>
 const RTCFG = {"firebase": {"apiKey": "AIzaSyCNmkCU0Eq4bzWXhhdBJpmng7x6olpI8u0", "authDomain": "jane-game.firebaseapp.com", "databaseURL": "https://jane-game-default-rtdb.asia-southeast1.firebasedatabase.app", "projectId": "jane-game", "storageBucket": "jane-game.firebasestorage.app", "messagingSenderId": "728567352139", "appId": "1:728567352139:web:7d5bc2d1484cf5e8e8f6ce"}};
 const WORDS_TXT = "# 영화\n스파이더|맨\n아이언|맨\n해리|포터\n반지의|제왕\n캐리비안의|해적/의해적\n겨울|왕국\n토이|스토리\n기생|충\n부산|행\n극한|직업\n범죄|도시\n신과|함께\n어벤|져스/저스\n타이|타닉\n국제|시장\n과속|스캔들\n올드|보이\n살인의|추억\n엽기적인|그녀\n7번방의|선물/칠번방의선물\n베테|랑\n인사이드|아웃\n니모를|찾아서\n라이온|킹\n알라|딘\n미녀와|야수\n쥬라기|공원/월드\n터미|네이터\n트랜스|포머\n너의|이름은\n센과 치히로의|행방불명\n이웃집|토토로\n하울의|움직이는 성/움직이는성\n미니|언즈/언\n서울의|봄\n탑|건\n아바|타\n인터|스텔라\n매트|릭스\n미션|임파서블\n분노의|질주\n해운|대\n수상한|그녀\n쇼생크|탈출/의탈출\n나 홀로|집에\n마녀 배달부|키키\n엘리|멘탈\n# 드라마·예능\n무한|도전\n런닝|맨\n1박|2일/이일\n나 혼자|산다\n신서|유기\n삼시|세끼\n놀면|뭐하니\n응답하라|1988/일구팔팔/1997/1994\n오징어|게임\n사랑의|불시착\n태양의|후예\n이태원|클라쓰/클라스\n슬기로운|의사생활/감빵생활\n더|글로리\n이상한 변호사|우영우\n별에서 온|그대\n꽃보다|남자/할배\n미스터|션샤인\n동백꽃|필 무렵/필무렵\n눈물의|여왕\n선재 업고|튀어\n개그|콘서트\n생생|정보통\n전국|노래자랑\n진짜|사나이\n아는|형님\n유 퀴즈 온 더|블럭/블록\n복면|가왕\n지구오락|실\n대장|금\n해를 품은|달\n시그|널\n비밀의|숲\n나의|아저씨\n스카이|캐슬\n펜트|하우스\n라디오|스타\n미운 우리|새끼\n놀라운|토요일\n안녕하|세요\n골목|식당\n# 노래\n강남|스타일\n아기|상어\n곰 세|마리\n학교 종이|땡땡땡\n벚꽃|엔딩\n내 귀에|캔디\n다시 만난|세계\n붉은|노을\n밤양|갱\n좋은|날\n마법의|성\n사랑을|했다\n소주 한|잔\n걱정 말아요|그대\n다이너|마이트\n피 땀|눈물\n아무|노래\n하입|보이\n뚜두|뚜두\n마지막|처럼\n금요일에|만나요\n여행을|떠나요\n사랑은|늘 도망가/늘도망가\n링딩|동\n소원을|말해봐\n남행|열차\n사랑의|배터리\n무조|건\n내 나이가|어때서\n첫|사랑\n응급|실\n나는|나비\n가나다라|마바사\n산토끼 토끼야|어디를 가느냐\n# 아이돌·가수\n원더|걸스\n소녀|시대\n동방|신기\n빅|뱅\n방탄|소년단\n블랙|핑크\n레드|벨벳\n트와|이스\n세븐|틴\n뉴|진스\n르세|라핌\n에스|파\n슈퍼|주니어\n투애니|원\n샤|이니\n마마|무\n여자|친구\n에이|핑크\n스트레이|키즈\n투모로우바이|투게더\n인피|니트\n씨엔|블루\n버스커|버스커\n악동|뮤지션\n볼빨간|사춘기\n자우|림\n젝스|키스\n다비|치\n브라운|아이즈\n지오|디\n아이|브/유\n엑|소\n# 과자·브랜드\n새우|깡\n초코|파이\n허니버터|칩\n꼬북|칩\n바나나|맛 우유/맛우유/우유\n신라|면\n짜파|게티\n불닭볶음|면\n빼빼|로\n포카|칩\n홈런|볼\n맛동|산\n꿀꽈|배기\n오징어|땅콩\n감자|깡\n고래|밥\n죠스|바\n메로|나\n수박|바\n월드|콘\n부라보|콘\n카카오|톡\n스타|벅스\n맥도|날드\n버거|킹\n롯데|리아\n파리바|게트\n뚜레|쥬르\n배스킨|라빈스\n던킨|도너츠/도넛\n교촌|치킨\n다이|소\n올리브|영\n배달의|민족\n당근|마켓\n코카|콜라\n칠성|사이다\n박카|스\n포카리|스웨트\n비타|500/오백\n# 속담\n가는 말이 고와야|오는 말이 곱다\n낮말은 새가 듣고|밤말은 쥐가 듣는다\n세 살 버릇|여든까지 간다\n원숭이도|나무에서 떨어진다\n고래 싸움에|새우 등 터진다\n백지장도|맞들면 낫다\n소 잃고|외양간 고친다\n발 없는 말이|천 리 간다/천리간다\n우물 안|개구리\n돌다리도|두들겨 보고 건너라\n티끌 모아|태산\n등잔 밑이|어둡다\n바늘 도둑이|소도둑 된다\n사공이 많으면|배가 산으로 간다\n아니 땐 굴뚝에|연기 날까\n공든 탑이|무너지랴\n금강산도|식후경\n누워서|떡 먹기\n그림의|떡\n빈 수레가|요란하다\n열 번 찍어|안 넘어가는 나무 없다\n호랑이도 제 말 하면|온다\n믿는 도끼에|발등 찍힌다\n가랑비에|옷 젖는 줄 모른다\n꿩 먹고|알 먹고\n도랑 치고|가재 잡고\n남의 떡이|더 커 보인다/커보인다\n천 리 길도|한 걸음부터\n시작이|반이다\n웃는 얼굴에|침 못 뱉는다\n지렁이도|밟으면 꿈틀한다\n작은 고추가|맵다\n# 음식\n떡볶|이\n김치|찌개\n된장|찌개\n비빔|밥\n짜장|면\n탕수|육\n삼겹|살\n마라|탕/샹궈\n돈까|스/쓰\n치즈|볼\n닭갈|비\n부대|찌개\n순대|국\n아이스|아메리카노\n붕어|빵\n";
-const RELAYTV='<svg viewBox="0 0 520 420" width="52" height="42" aria-hidden="true"><g stroke="#1a1210" stroke-width="16" stroke-linecap="round"><path d="M200 116L130 46"/><path d="M200 116L280 54"/></g><circle class="tip" cx="126" cy="42" r="20" fill="#c8443a"/><circle class="tip" cx="284" cy="50" r="20" fill="#c8443a"/><rect x="0" y="112" width="400" height="270" rx="68" fill="#1a1210"/><rect x="32" y="144" width="336" height="206" rx="42" fill="#fff6e3"/><g class="eyes"><circle cx="138" cy="222" r="46" fill="#fff" stroke="#1a1210" stroke-width="12"/><circle cx="262" cy="222" r="46" fill="#fff" stroke="#1a1210" stroke-width="12"/><g class="look"><circle cx="156" cy="234" r="23" fill="#1a1210"/><circle cx="280" cy="234" r="23" fill="#1a1210"/></g></g><path class="mouth" d="M170 290Q200 326 230 290Z" fill="#c8443a" stroke="#1a1210" stroke-width="10" stroke-linejoin="round"/><rect x="80" y="376" width="56" height="30" rx="15" fill="#1a1210"/><rect x="264" y="376" width="56" height="30" rx="15" fill="#1a1210"/><g class="bub"><path d="M346 70h134q32 0 32 32v52q0 32-32 32h-82l-34 30 6-30h-24q-32 0-32-32v-52q0-32 32-32z" fill="#fff" stroke="#1a1210" stroke-width="12" stroke-linejoin="round"/><circle class="d1" cx="372" cy="128" r="13" fill="#1a1210"/><circle class="d2" cx="413" cy="128" r="13" fill="#1a1210"/><circle class="d3" cx="454" cy="128" r="13" fill="#c8443a"/></g></svg>';
+const RELAYTV='<svg viewBox="0 0 440 360" width="48" height="39" aria-hidden="true"><path class="body" d="M130 0H310Q440 0 440 130V164Q440 294 310 294H170L78 352Q62 361 66 343L80 294Q0 280 0 164V130Q0 0 130 0Z" style="fill:var(--env,#fff6e3)"/><g class="eyes"><circle cx="122" cy="140" r="60" fill="#fff" stroke="#1a1210" stroke-width="13"/><circle cx="318" cy="140" r="60" fill="#fff" stroke="#1a1210" stroke-width="13"/><g class="look"><circle cx="143" cy="156" r="31" fill="#1a1210"/><circle cx="339" cy="156" r="31" fill="#1a1210"/></g></g><circle cx="220" cy="214" r="32" style="fill:var(--env-pin,#c8443a)"/></svg>';
 const TEAM={A:'노랑팀',B:'빨강팀'};
 const TOPICS=['섞어서','영화','드라마·예능','노래','아이돌·가수','과자·브랜드','속담','음식'];
 const FEED=900; // 정답/땡 보여주는 시간
@@ -311,9 +310,8 @@ function home(msg){
   setBg('#ffd21e');bar.className='';stopDemo();
   const q=new URLSearchParams(location.search).get('room');if(q)homeTab='join';
   const s=loadSession()||{};
-  app.innerHTML='<div class="set" style="padding:0"><div class="top"><a class="back" href="../">'+BACK+'게임 고르기</a></div>'+
-   '<div class="hero"><div class="hrow"><div><h1>이어 말하기</h1><p style="margin-top:8px;font-weight:500">앞부분이 뜨면, 뒷부분을 바로!</p></div><button type="button" class="mascot" data-act="poke" aria-label="TV 캐릭터 건드리기">'+RELAYTV+'</button></div><div class="demo" aria-hidden="true"><span class="pre"></span><span class="tail"></span></div></div></div>'+
-   '<form class="sheet grow enter" id="entry"><div class="tabs" role="group"><button type="button" data-tab="make" aria-pressed="'+(homeTab==='make')+'">방 만들기</button><button type="button" data-tab="join" aria-pressed="'+(homeTab==='join')+'">코드로 입장</button></div>'+
+  app.innerHTML='<div class="set gamebar"><a class="back" href="../">'+BACK+'게임 고르기</a></div><div class="set hero"><div><h1>이어<br>말하기</h1><p>앞부분이 뜨면, 뒷부분을 바로!</p></div><button type="button" class="mascot" data-act="poke" aria-label="말풍선 캐릭터 건드리기">'+RELAYTV+'</button></div>'+
+   '<form class="sheet grow enter" id="entry" style="padding-top:20px"><div class="tabs" role="group"><button type="button" data-tab="make" aria-pressed="'+(homeTab==='make')+'">방 만들기</button><button type="button" data-tab="join" aria-pressed="'+(homeTab==='join')+'">코드로 입장</button></div>'+
    '<label class="lb" for="name">닉네임</label><input class="field" id="name" maxlength="8" placeholder="닉네임 입력" value="'+esc(s.name||new URLSearchParams(location.search).get('n')||'')+'" autocomplete="nickname">'+
    (homeTab==='join'?'<div class="gap"></div><label class="lb" for="code">초대 코드</label><input class="field code" id="code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" value="'+esc((q||'').replace(/\D/g,'').slice(0,4))+'">':'')+
    '<div class="gap"></div><button class="btn" type="submit">'+(homeTab==='join'?'입장하기':'방 만들기')+'</button>'+
